@@ -1,0 +1,70 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { niceCeil, niceStep, computeRange, leadFraction } from "../src/scale.js";
+import { signedMoney, money, wholeMoney, axisMoney } from "../src/format.js";
+
+test("niceCeil rounds up to 1, 2, 2.5, or 5 times a power of ten", () => {
+  assert.equal(niceCeil(10), 10);
+  assert.equal(niceCeil(10.1), 20);
+  assert.equal(niceCeil(20), 20);
+  assert.equal(niceCeil(25), 25);
+  assert.equal(niceCeil(26), 50);
+  assert.equal(niceCeil(50), 50);
+  assert.equal(niceCeil(51), 100);
+  assert.equal(niceCeil(156), 200);
+  assert.equal(niceCeil(201), 250);
+  assert.equal(niceCeil(250), 250);
+  assert.equal(niceCeil(500), 500);
+  assert.equal(niceCeil(501), 1000);
+  assert.equal(niceCeil(1600), 2000);
+  assert.equal(niceCeil(5000), 5000);
+});
+
+test("range starts at five times the stake and expands only when a lead exceeds it", () => {
+  assert.deepEqual(computeRange(0, 10), { range: 50, step: 10 });
+  assert.deepEqual(computeRange(50, 10), { range: 50, step: 10 });
+  assert.deepEqual(computeRange(51, 10), { range: 100, step: 20 });
+  assert.deepEqual(computeRange(100, 10), { range: 100, step: 20 });
+  assert.deepEqual(computeRange(156, 10), { range: 200, step: 50 });
+  assert.deepEqual(computeRange(212, 10), { range: 250, step: 50 });
+  assert.deepEqual(computeRange(0, 1000), { range: 5000, step: 1000 });
+  assert.deepEqual(computeRange(0, 1), { range: 10, step: 2 });
+  assert.equal(niceStep(10), 10);
+  assert.equal(niceStep(20), 20);
+  assert.equal(niceStep(40), 50);
+  assert.equal(niceStep(60), 100);
+});
+
+test("leadFraction maps player profit onto a symmetric range and clamps safely", () => {
+  assert.equal(leadFraction(0, 50), 0.5);
+  assert.equal(leadFraction(-50, 50), 0);
+  assert.equal(leadFraction(50, 50), 1);
+  assert.equal(leadFraction(-156, 200), 0.11);
+  assert.equal(leadFraction(25, 100), 0.625);
+  assert.equal(leadFraction(999, 100), 1);
+  assert.equal(leadFraction(-999, 100), 0);
+  assert.equal(leadFraction(10, 0), 0.5);
+});
+
+test("signedMoney uses true minus signs and leaves zero unsigned", () => {
+  assert.equal(signedMoney(9), "+$9.00");
+  assert.equal(signedMoney(-156), "−$156.00");
+  assert.equal(signedMoney(0), "$0.00");
+  assert.equal(signedMoney(-0), "$0.00");
+  assert.equal(signedMoney(1234.5), "+$1,234.50");
+  assert.equal(signedMoney(-1234.5), "−$1,234.50");
+  assert.equal(signedMoney(9, 0), "+$9");
+  assert.equal(signedMoney(-9, 0), "−$9");
+});
+
+test("money, wholeMoney, and axisMoney stay compact in their own contexts", () => {
+  assert.equal(money(0), "$0.00");
+  assert.equal(money(1234.5), "$1,234.50");
+  assert.equal(money(-12.5), "−$12.50");
+  assert.equal(wholeMoney(1600), "$1,600");
+  assert.equal(wholeMoney(0), "$0");
+  assert.equal(axisMoney(0), "$0");
+  assert.equal(axisMoney(50), "+$50");
+  assert.equal(axisMoney(-50), "−$50");
+  assert.equal(axisMoney(100), "+$100");
+});

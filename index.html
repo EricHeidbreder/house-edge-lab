@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Flip a fair coin against the house and watch a small edge add up. Set the flips, house edge, and bet; download the full run as CSV.">
+  <meta name="theme-color" content="#f5f2ea">
+  <title>House Edge Lab</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23d7a13b'/%3E%3Ccircle cx='32' cy='32' r='24' fill='none' stroke='%23f6d98f' stroke-width='3'/%3E%3Ctext x='32' y='43' font-family='Georgia,serif' font-size='32' font-weight='700' text-anchor='middle' fill='%234a3308'%3EH%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./src/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#stage">Skip to results</a>
+
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="House Edge Lab home">
+      <span class="brand-coin" aria-hidden="true">H</span>
+      <span class="brand-name">House Edge Lab</span>
+    </a>
+    <div class="top-actions">
+      <button id="resetHeaderBtn" class="top-action" type="button" hidden>Start over</button>
+      <button id="downloadBtn" class="top-action top-action--download" type="button" disabled aria-label="Download CSV">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3v12m0 0 4.2-4.2M12 15l-4.2-4.2M4.5 20h15"/>
+        </svg>
+        <span class="download-label">Download CSV</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="app">
+    <section class="controls" aria-label="Simulation controls">
+      <div class="setup" role="group" aria-labelledby="setupLabel">
+        <div class="section-label" id="setupLabel">Setup</div>
+        <div class="setup-fields">
+          <label class="field" id="flipsField">
+            <span class="field-label">Flips</span>
+            <span class="field-control">
+              <input id="flipsInput" type="number" value="100" min="1" max="1000" step="1" inputmode="numeric" autocomplete="off" aria-describedby="setupError">
+            </span>
+          </label>
+          <label class="field" id="edgeField">
+            <span class="field-label">House edge</span>
+            <span class="field-control">
+              <input id="edgeInput" type="number" value="5" min="0" max="50" step="0.5" inputmode="decimal" autocomplete="off" aria-describedby="setupError">
+              <span class="field-affix" aria-hidden="true">%</span>
+            </span>
+          </label>
+          <label class="field" id="betField">
+            <span class="field-label" id="betLabel">Starting bet</span>
+            <span class="field-control">
+              <span class="field-affix field-affix--prefix" aria-hidden="true">$</span>
+              <input id="betInput" type="number" value="10" min="1" max="1000" step="1" inputmode="numeric" autocomplete="off" aria-describedby="setupError">
+            </span>
+          </label>
+        </div>
+        <p class="form-error" id="setupError" role="alert"></p>
+      </div>
+
+      <div class="manual">
+        <div class="section-label" id="pickLabel">Your pick</div>
+        <div class="side-picker" role="group" aria-labelledby="pickLabel">
+          <button class="side-btn is-selected" type="button" data-pick="heads" aria-pressed="true">
+            <span class="side-glyph" aria-hidden="true">H</span>
+            <span>Heads</span>
+          </button>
+          <button class="side-btn" type="button" data-pick="tails" aria-pressed="false">
+            <span class="side-glyph" aria-hidden="true">T</span>
+            <span>Tails</span>
+          </button>
+        </div>
+        <button id="flipBtn" class="btn btn-primary btn-xl" type="button">Flip</button>
+        <button id="newRunPrimaryBtn" class="btn btn-primary btn-xl" type="button" hidden>New run</button>
+        <p class="ticker" id="ticker" role="status" aria-live="polite" aria-atomic="true"></p>
+      </div>
+
+      <div class="auto" id="autoSection">
+        <div id="autoStart">
+          <label class="section-label" for="strategy">Auto-flip</label>
+          <div class="select-wrap">
+            <select id="strategy">
+              <option value="all-heads">All Heads</option>
+              <option value="all-tails">All Tails</option>
+              <option value="random" selected>Random</option>
+              <option value="same-as-previous">Same as Previous</option>
+              <option value="opposite-of-previous">Opposite of Previous</option>
+            </select>
+          </div>
+          <button id="autoBtn" class="btn btn-auto" type="button">Auto-flip</button>
+        </div>
+
+        <div id="autoLive" hidden>
+          <div class="auto-live-head">
+            <span class="section-label" id="autoLiveLabel">Auto-flip</span>
+            <span class="auto-count" id="autoCount">0 / 100</span>
+          </div>
+          <div class="auto-live-actions">
+            <button id="pauseBtn" class="btn btn-auto btn-auto--strong" type="button">Pause</button>
+            <button id="finishBtn" class="btn btn-auto" type="button">Auto-finish</button>
+          </div>
+          <div class="progress" aria-hidden="true"><span id="progressBar"></span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="stage" id="stage" aria-label="Simulation results">
+      <div class="position">
+        <div class="position-head">
+          <div class="section-label">Right now</div>
+          <h1 class="position-title" id="positionTitle">
+            <span id="leaderName">All square</span><span class="position-amount" id="leaderAmount"></span>
+          </h1>
+        </div>
+        <div class="leadbar" aria-label="Lead bar">
+          <div class="leadbar-values">
+            <span class="leadbar-side leadbar-side--house" id="housePosition">House $0.00</span>
+            <span class="leadbar-side leadbar-side--player" id="playerPosition">You $0.00</span>
+          </div>
+          <div class="leadbar-track-wrap">
+            <div class="leadbar-track" id="leadTrack" role="img" aria-label="Lead bar">
+              <div class="leadbar-zone leadbar-zone--house"></div>
+              <div class="leadbar-zone leadbar-zone--player"></div>
+              <div class="leadbar-fill" id="leadFill"></div>
+              <div class="leadbar-zero" aria-hidden="true"></div>
+              <div class="leadbar-knob" id="leadKnob"></div>
+            </div>
+          </div>
+          <div class="leadbar-scale">
+            <span id="scaleMin">−$50</span>
+            <span>$0</span>
+            <span id="scaleMax">+$50</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="chart-section">
+        <div class="chart-head">
+          <h2>Net profit</h2>
+          <div class="legend" aria-hidden="true">
+            <span><i class="legend-dot legend-dot--player"></i>You</span>
+            <span><i class="legend-dot legend-dot--house"></i>House</span>
+          </div>
+        </div>
+        <div class="chart" id="chart" role="img" aria-label="Net profit chart. No flips yet."></div>
+      </div>
+
+      <dl class="stats" aria-label="Run totals">
+        <div class="stat">
+          <dt>Total staked</dt>
+          <dd id="statStaked">$0</dd>
+        </div>
+        <div class="stat">
+          <dt>Expected house profit</dt>
+          <dd id="statExpected">$0.00</dd>
+        </div>
+        <div class="stat">
+          <dt>Actual house profit</dt>
+          <dd class="stat-house" id="statActual">$0.00</dd>
+        </div>
+        <div class="stat">
+          <dt>Flips you led</dt>
+          <dd id="statAhead">0<span class="stat-of"> / 100</span></dd>
+        </div>
+      </dl>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

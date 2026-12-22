@@ -114,7 +114,7 @@ export function applyStake(run, stake) {
   requireRun(run);
   if (run.complete) throw new RangeError("This run is already complete.");
   if (!isWholeNumberInRange(stake, LIMITS.minStake, LIMITS.maxStake)) {
-    throw new RangeError(`Stake must be ${STAKE_ERROR.charAt(0).toLowerCase()}${STAKE_ERROR.slice(1)}`);
+    throw new RangeError(`Stake: ${STAKE_ERROR.charAt(0).toLowerCase()}${STAKE_ERROR.slice(1)}`);
   }
   run.stake = stake;
   return run;

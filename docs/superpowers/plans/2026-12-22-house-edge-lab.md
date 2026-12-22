@@ -1,6 +1,6 @@
 # House Edge Lab Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Goal:** Build a static, GitHub Pages-ready coin-flip house-edge simulator with manual and auto play, animated SVG results, and detailed CSV export.
 
@@ -37,10 +37,10 @@
 
 **Interfaces:** Produces `LIMITS`, `STRATEGIES`, `validateConfig`, `createRun`, `applyStake`, `resolveFlip`, `nextAutoPick`, `summarize`; run objects hold `config`, `rows`, `stake`, `previousPick`, `complete`.
 
-- [ ] Write failing tests for payout math at 0%, 5%, 50%, $1/$1000 stakes, pick strategies, defaults, stake changes, totals mirror, ties, validation, and the 1000-flip cap.
-- [ ] Run `node --test tests/simulator.test.mjs`; confirm failure is missing module.
-- [ ] Implement the pure simulator with injectable RNG.
-- [ ] Run the tests again; all pass.
+- [x] Write failing tests for payout math at 0%, 5%, 50%, $1/$1000 stakes, pick strategies, defaults, stake changes, totals mirror, ties, validation, and the 1000-flip cap.
+- [x] Run `node --test tests/simulator.test.mjs`; confirm failure is missing module.
+- [x] Implement the pure simulator with injectable RNG.
+- [x] Run the tests again; all pass.
 
 ### Task 2: CSV and reproducible sample
 
@@ -48,10 +48,10 @@
 
 **Interfaces:** Consumes simulator exports. Produces `CSV_COLUMNS`, `csvForRun(run)`; generator accepts CLI flags for flips, edge, bet, strategy, manual flips, and seed.
 
-- [ ] Write failing tests for exact header, numeric formatting, row count, running-total consistency, escaping, and Auto-finish output matching stepped output.
-- [ ] Run tests; confirm failure is missing module.
-- [ ] Implement serializer and generator; generate `samples/demo-run.csv` (100 flips, 5% edge, $10 start, manual flips, auto strategy, one stake change).
-- [ ] Run `npm test`; all pass.
+- [x] Write failing tests for exact header, numeric formatting, row count, running-total consistency, escaping, and Auto-finish output matching stepped output.
+- [x] Run tests; confirm failure is missing module.
+- [x] Implement serializer and generator; generate `samples/demo-run.csv` (100 flips, 5% edge, $10 start, manual flips, auto strategy, one stake change).
+- [x] Run `npm test`; all pass.
 
 ### Task 3: Page shell and interaction controller
 
@@ -59,23 +59,23 @@
 
 **Interfaces:** Consumes simulator and CSV exports. Produces the complete static control surface and run-state machine (ready, manual, auto-playing, paused, complete).
 
-- [ ] Write failing tests for range/nice-step helpers and strategy default picks.
-- [ ] Implement helpers and tests pass.
-- [ ] Build the semantic HTML, design system, responsive layout, control wiring, pause/resume, auto-finish, New run, and CSV download.
-- [ ] Verify no console errors in headless Chrome.
+- [x] Write failing tests for range/nice-step helpers and strategy default picks.
+- [x] Implement helpers and tests pass.
+- [x] Build the semantic HTML, design system, responsive layout, control wiring, pause/resume, auto-finish, New run, and CSV download.
+- [x] Verify no console errors in headless Chrome.
 
 ### Task 4: Animated SVG chart and lead bar
 
 **Files:** Create `src/chart.js`, `src/leadbar.js`; integrate in `src/app.js`.
 
-- [ ] Implement symmetric nice-range scaling shared by chart and lead bar.
-- [ ] Animate new chart points on manual/auto steps; render final state cleanly on Auto-finish.
-- [ ] Share range between chart and bar; animate marker/fill; handle ties and range expansion.
+- [x] Implement symmetric nice-range scaling shared by chart and lead bar.
+- [x] Animate new chart points on manual/auto steps; render final state cleanly on Auto-finish.
+- [x] Share range between chart and bar; animate marker/fill; handle ties and range expansion.
 
 ### Task 5: Polish, accessibility, docs, verification
 
 **Files:** Create `README.md`, `.gitignore`; refine all UI files.
 
-- [ ] Keyboard/focus states, labels, reduced motion, mobile layout, compact copy that gets users flipping immediately.
-- [ ] Headless visual checks at desktop and mobile widths; interaction smoke test; verify CSV download content.
-- [ ] Full test suite green; final self-review; commit.
+- [x] Keyboard/focus states, labels, reduced motion, mobile layout, compact copy that gets users flipping immediately.
+- [x] Headless visual checks at desktop and mobile widths; interaction smoke test; verify CSV download content.
+- [x] Full test suite green; final self-review; commit.
