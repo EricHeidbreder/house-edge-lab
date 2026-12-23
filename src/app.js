@@ -361,7 +361,7 @@ function paintSummary() {
 
   els.summaryEdge.textContent = money(math.edgeCost);
 
-  els.summaryHowText.textContent = `On a fair coin flip, a ${money(startingBet)} bet pays 2× back: ${money(startingBet * 2)} on a win, for a ${signedMoney(startingBet)} profit. With the ${edgePct.toFixed(2)}% ${edgeName} edge, a win only returns ${money(math.winReturn)} — a ${signedMoney(math.winProfit)} profit, ${money(math.winShade)} less. A loss still costs the full ${money(startingBet)}. The house doesn’t need to win more flips; it just takes that shade on every win, and across a run it becomes the difference above.`;
+  els.summaryHowText.textContent = `On a fair coin flip, a ${money(startingBet)} bet pays 2× back: ${money(startingBet * 2)} on a win, for a ${signedMoney(startingBet)} profit. The ${edgePct.toFixed(2)}% ${edgeName} edge is the house’s expected cut per dollar wagered, not just per dollar won. Because a coin flip only wins half the time, the edge comes off the full winning return: about ${edgePct.toFixed(2)}% of the ${money(startingBet * 2)} fair payout (${money(math.winShade)} here), leaving ${money(math.winReturn)} — a ${signedMoney(math.winProfit)} profit, ${money(math.winShade)} less than fair. A loss still costs the full ${money(startingBet)}. Across the run, that shade on each win builds up to the difference above.`;
 
   els.summaryExpected.textContent = `Over ${plural(flips, "flip")}, the edge was expected to take ${money(math.expectedHouseProfit)} (${flips} × ${money(startingBet)} × ${edgePct.toFixed(2)}%). This run it took ${money(math.edgeCost)}.`;
 }

@@ -78,6 +78,8 @@ Everything is settled in whole cents.
 
 A win returns `bet × 2 × (1 − edge/100)` in total, stake included. So with a 5% edge and a $10 bet, a win pays back $19 (+$9) and a loss costs $10. With the default Single-Zero Roulette edge (2.70%) and a $10 bet, a win returns $19.46 (+$9.46) and a loss costs $10.00. Expected house profit per flip is `bet × edge/100` (27¢ here), which is why the gap between *expected* and *actual* is the variance you are watching. Payouts are rounded to the nearest cent per flip.
 
+**Why the edge comes off the 2× return, not just the 1× winnings.** Published house edges are the casino's expected profit per dollar *wagered*. On an even-money coin flip, you win only half the time, so shading just the $10 profit by 2.70% would leave a win at $9.73 and an expected loss of only 13.5¢ per $10 bet — an effective edge of 1.35%, half the listed number. To make the expected loss equal 2.70% of the $10 wager (27¢), the winning flip must lose 54¢: 2.70% of the $20 total return ($19.46 back, +$9.46 profit). That is why each win's profit is shaded by `2 × edge`, while the expected house profit is still `bet × edge/100`.
+
 The starting bet is fixed for the whole run, so every row has the same `bet` and `total_staked` is simply `flips × startingBet`. The coin is a fair 50/50 draw from `crypto.getRandomValues` (with `Math.random` as a fallback) and the pick or strategy never touches it.
 
 ## CSV format

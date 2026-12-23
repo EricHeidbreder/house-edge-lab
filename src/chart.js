@@ -79,7 +79,7 @@ export function createChart(host) {
 
     function makePill(kind) {
       const pill = svgEl("g", { class: `chart-tip-${kind}` });
-      const rect = svgEl("rect", { rx: 7, height: 23, width: 0, x: 0, y: 0 });
+      const rect = svgEl("rect", { rx: 2, height: 23, width: 0, x: 0, y: 0 });
       const text = svgEl("text", { "text-anchor": "middle" });
       pill.append(rect, text);
       return { pill, rect, text };
