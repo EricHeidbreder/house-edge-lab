@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { niceCeil, niceStep, computeRange, leadFraction } from "../src/scale.js";
+import { niceCeil, niceStep, computeRange, leadFraction, axisTickIndices } from "../src/scale.js";
 import { signedMoney, money, wholeMoney, axisMoney } from "../src/format.js";
 
 test("niceCeil rounds up to 1, 2, 2.5, or 5 times a power of ten", () => {
@@ -33,6 +33,16 @@ test("range starts at five times the stake and expands only when a lead exceeds 
   assert.equal(niceStep(20), 20);
   assert.equal(niceStep(40), 50);
   assert.equal(niceStep(60), 100);
+});
+
+test("axisTickIndices thins ticks symmetrically while always keeping zero", () => {
+  assert.deepEqual(axisTickIndices(5, 1), [-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5]);
+  assert.deepEqual(axisTickIndices(5, 2), [-4, -2, 0, 2, 4]);
+  assert.deepEqual(axisTickIndices(4, 2), [-4, -2, 0, 2, 4]);
+  assert.deepEqual(axisTickIndices(3, 2), [-2, 0, 2]);
+  assert.deepEqual(axisTickIndices(4, 1), [-4, -3, -2, -1, 0, 1, 2, 3, 4]);
+  assert.deepEqual(axisTickIndices(5, 3), [-3, 0, 3]);
+  assert.deepEqual(axisTickIndices(0, 2), [0]);
 });
 
 test("leadFraction maps player profit onto a symmetric range and clamps safely", () => {

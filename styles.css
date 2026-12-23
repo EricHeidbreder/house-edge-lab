@@ -177,6 +177,11 @@ button:disabled {
   background: rgba(19, 35, 29, 0.07);
 }
 
+.reset-icon {
+  display: none;
+  flex-shrink: 0;
+}
+
 .top-action--download {
   background: rgba(255, 255, 255, 0.56);
   box-shadow: inset 0 0 0 1px rgba(19, 35, 29, 0.08);
@@ -203,6 +208,7 @@ button:disabled {
   column-gap: 0;
   row-gap: 30px;
   align-items: start;
+  align-content: start;
 }
 
 .controls {
@@ -801,6 +807,34 @@ button:disabled {
   letter-spacing: -0.012em;
 }
 
+.chart-tools {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.chart-toggle {
+  display: none;
+  align-items: center;
+  height: 28px;
+  padding: 0 11px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(19, 35, 29, 0.06);
+  color: var(--ink-soft);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.16s ease, color 0.16s ease;
+}
+
+.chart-toggle:hover {
+  background: rgba(19, 35, 29, 0.1);
+}
+
 .legend {
   display: flex;
   align-items: center;
@@ -1024,62 +1058,51 @@ button:disabled {
 @media (max-width: 960px) {
   .app {
     grid-template-columns: minmax(0, 1fr);
-    row-gap: 28px;
+    row-gap: 22px;
   }
 
   .controls {
     position: static;
+    gap: 18px;
     padding-right: 0;
-    padding-bottom: 27px;
+    padding-bottom: 20px;
     border-right: 0;
     border-bottom: 1px solid var(--line);
   }
 
   .stage {
+    gap: 22px;
     padding-left: 0;
   }
 
-  .chart {
-    height: clamp(270px, 44vw, 350px);
-  }
-}
-
-@media (max-width: 640px) {
-  .topbar {
-    padding-top: 18px;
+  /* Picker and Flip share a row so the main action takes far less height. */
+  .manual {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 8px 10px;
+    align-items: stretch;
   }
 
-  .brand-coin {
-    width: 31px;
-    height: 31px;
-    font-size: 15px;
+  .manual .section-label,
+  #newRunPrimaryBtn,
+  .ticker {
+    grid-column: 1 / -1;
   }
 
-  .brand-name {
-    font-size: 20px;
+  .side-picker {
+    grid-template-columns: auto auto;
+    gap: 6px;
   }
 
-  .app {
-    padding-top: 24px;
-    padding-bottom: 40px;
-    row-gap: 24px;
+  .side-btn {
+    height: 52px;
+    padding: 0 15px;
   }
 
-  .controls {
-    gap: 22px;
-    padding-bottom: 23px;
-  }
-
-  .setup {
-    gap: 11px;
-  }
-
-  .setup-fields {
-    gap: 10px;
-  }
-
-  .field input {
-    font-size: 19px;
+  .manual .btn-xl {
+    height: 52px;
+    border-radius: 14px;
+    font-size: 16px;
   }
 
   #autoStart {
@@ -1099,12 +1122,127 @@ button:disabled {
     padding: 0 19px;
   }
 
+  .auto-live-head {
+    margin-bottom: 8px;
+  }
+
+  .auto-live-actions .btn-auto {
+    height: 42px;
+  }
+
+  .progress {
+    margin-top: 10px;
+  }
+
+  .stats {
+    padding-top: 14px;
+  }
+
+  .stat dt {
+    margin-bottom: 4px;
+  }
+
+  .stat dd {
+    font-size: clamp(19px, 2.4vw, 23px);
+  }
+
+  .chart-toggle {
+    display: inline-flex;
+  }
+
+  /* Single-column layouts get a short chart that can open up on request. */
+  .chart {
+    height: clamp(160px, 22vw, 200px);
+  }
+
+  .chart-section.is-expanded .chart {
+    height: clamp(260px, 36vw, 320px);
+  }
+}
+
+@media (max-width: 640px) {
+  .topbar {
+    padding-top: 18px;
+  }
+
+  .brand-coin {
+    width: 31px;
+    height: 31px;
+    font-size: 15px;
+  }
+
+  .brand-name {
+    font-size: 20px;
+  }
+
+  .app {
+    padding-top: 16px;
+    padding-bottom: 36px;
+    row-gap: 18px;
+  }
+
+  .controls {
+    gap: 14px;
+    padding-bottom: 16px;
+  }
+
+  /* The fields and coin buttons label themselves on phones. */
+  .setup > .section-label,
+  .manual > .section-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .setup {
+    gap: 0;
+  }
+
+  .setup-fields {
+    gap: 10px;
+  }
+
+  .field input {
+    font-size: 19px;
+  }
+
+  .side-btn {
+    gap: 7px;
+    padding: 0 11px;
+    font-size: 13.5px;
+  }
+
+  .side-glyph {
+    width: 22px;
+    height: 22px;
+    font-size: 12px;
+  }
+
   .stage {
-    gap: 24px;
+    gap: 16px;
+  }
+
+  .position {
+    gap: 10px;
+  }
+
+  .position-head {
+    gap: 4px;
   }
 
   .position-title {
-    font-size: clamp(28px, 8.5vw, 34px);
+    font-size: clamp(26px, 8vw, 32px);
+  }
+
+  .leadbar {
+    gap: 6px;
   }
 
   .leadbar-values {
@@ -1116,21 +1254,21 @@ button:disabled {
     padding: 0 9px;
   }
 
+  .leadbar-track {
+    height: 20px;
+  }
+
   .leadbar-scale {
     padding: 0 9px;
   }
 
-  .chart {
-    height: 282px;
-  }
-
   .stats {
     grid-template-columns: 1fr 1fr;
-    row-gap: 21px;
+    row-gap: 11px;
   }
 
   .stat {
-    padding: 0 16px;
+    padding: 0 14px;
   }
 
   .stat:nth-child(odd) {
@@ -1138,8 +1276,33 @@ button:disabled {
     border-left: 0;
   }
 
+  .stat dt {
+    margin-bottom: 3px;
+    font-size: 9.5px;
+    letter-spacing: 0.09em;
+    line-height: 1.25;
+  }
+
   .stat dd {
-    font-size: 23px;
+    font-size: 21px;
+    line-height: 1.1;
+  }
+
+  .chart-head {
+    gap: 10px;
+  }
+
+  .chart-tools {
+    gap: 10px;
+  }
+
+  .legend {
+    gap: 12px;
+    font-size: 11.5px;
+  }
+
+  .chart-section {
+    gap: 8px;
   }
 }
 
@@ -1155,6 +1318,45 @@ button:disabled {
 }
 
 @media (max-width: 370px) {
+  /* Tiny phones: give the top bar room by turning Start over into an icon. */
+  .topbar {
+    padding-left: 16px;
+    padding-right: 16px;
+    gap: 8px;
+  }
+
+  .app {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .brand {
+    gap: 9px;
+  }
+
+  .brand-coin {
+    width: 29px;
+    height: 29px;
+    font-size: 14px;
+  }
+
+  .brand-name {
+    font-size: 19px;
+  }
+
+  .reset-icon {
+    display: block;
+  }
+
+  .reset-label {
+    display: none;
+  }
+
+  .top-action--reset {
+    width: 36px;
+    padding: 0;
+  }
+
   .setup-fields {
     gap: 8px;
   }
@@ -1168,12 +1370,32 @@ button:disabled {
     font-size: 18px;
   }
 
+  .side-btn {
+    padding: 0 9px;
+    font-size: 13px;
+  }
+
+  .side-glyph {
+    width: 20px;
+    height: 20px;
+    font-size: 11px;
+  }
+
   .stat {
     padding: 0 12px;
   }
 
   .stat dd {
-    font-size: 21px;
+    font-size: 20px;
+  }
+
+  .chart-head h2 {
+    font-size: 14px;
+  }
+
+  .legend {
+    gap: 9px;
+    font-size: 11px;
   }
 }
 

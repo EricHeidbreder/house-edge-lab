@@ -54,6 +54,8 @@ const els = {
   downloadBtn: $("downloadBtn"),
 
   chartHost: $("chart"),
+  chartSection: $("chartSection"),
+  chartToggleBtn: $("chartToggleBtn"),
   position: document.querySelector(".position"),
   statStaked: $("statStaked"),
   statExpected: $("statExpected"),
@@ -337,6 +339,13 @@ function renderControls(summary, totalFlips) {
   els.resetHeaderBtn.hidden = !state.run || complete;
 }
 
+/** Phones start with a short chart; this opens it up for a closer look. */
+function setChartExpanded(expanded) {
+  els.chartSection.classList.toggle("is-expanded", expanded);
+  els.chartToggleBtn.setAttribute("aria-expanded", String(expanded));
+  els.chartToggleBtn.textContent = expanded ? "Smaller chart" : "Larger chart";
+}
+
 function paintPick() {
   for (const button of els.pickButtons) {
     const selected = button.dataset.pick === state.pick;
@@ -501,6 +510,7 @@ function newRun() {
   els.betInput.value = String(startingBet);
   clearErrors();
   hideTicker();
+  setChartExpanded(false);
   render();
 
   els.flipsInput.focus({ preventScroll: true });
@@ -608,6 +618,9 @@ els.finishBtn.addEventListener("click", autoFinish);
 els.newRunBtn.addEventListener("click", newRun);
 els.resetHeaderBtn.addEventListener("click", newRun);
 els.downloadBtn.addEventListener("click", downloadCsv);
+els.chartToggleBtn.addEventListener("click", () => {
+  setChartExpanded(!els.chartSection.classList.contains("is-expanded"));
+});
 
 els.flipsInput.addEventListener("input", onSetupInput);
 els.edgeInput.addEventListener("input", onSetupInput);

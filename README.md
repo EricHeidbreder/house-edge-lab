@@ -32,9 +32,11 @@ Flips and the edge lock on the first flip (manual or auto). The bet stays editab
 ## What you are looking at
 
 - **Right now** — who leads, by how much, plus the tug-of-war bar. The bar is symmetric around zero ($0 in the middle) and uses the same dollar range as the chart, so the two always agree. The range starts at five times the starting bet (at least $10), rounds up to a friendly number (…, 50, 100, 200, 250, 500, …), and expands only when the lead outgrows it.
-- **Net profit** — player (teal) and house (red) cumulative profit against flip number, with a label on each endpoint. The two lines mirror each other because every dollar one side wins the other loses.
 - **Run totals** — total staked, expected house profit, actual house profit, and how many flips the player was ahead. Exact zero-profit flips are ties and count for neither side.
+- **Net profit** — player (teal) and house (red) cumulative profit against flip number, with a label on each endpoint. The two lines mirror each other because every dollar one side wins the other loses. On narrow screens the chart sits below the totals at a compact height with fewer y-axis labels; **Larger chart** in its header opens it up (and resets on New run).
 - **Download CSV** — available after the first flip, mid-run included. One row per resolved flip; Auto-finish writes each remaining flip individually.
+
+On tablets and phones the layout collapses to one column: Heads/Tails and Flip share a single row, the totals sit directly under the lead bar as a compact 2×2 grid, and the short chart follows — so the flip controls and the running totals stay on screen together. On the smallest phones **Start over** becomes an icon-only button (still labelled for screen readers).
 
 Keyboard: every control is a normal focusable button, input, or select; the skip link jumps straight to the results.
 

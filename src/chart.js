@@ -1,5 +1,5 @@
 import { axisMoney, signedMoney } from "./format.js";
-import { niceStep } from "./scale.js";
+import { axisTickIndices, niceStep } from "./scale.js";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 let uid = 0;
@@ -117,7 +117,9 @@ export function createChart(host) {
     const right = W - geom.R;
     let html = "";
 
-    for (let k = -count; k <= count; k++) {
+    // Short charts label every other gridline so the dollar ticks stay legible.
+    const stride = geom.ph < 140 ? 2 : 1;
+    for (const k of axisTickIndices(count, stride)) {
       const value = k * step;
       const y = yOf(value, geom).toFixed(2);
       html +=

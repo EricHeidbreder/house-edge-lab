@@ -30,6 +30,20 @@ export function computeRange(maxAbsProfit, startingBet) {
   return { range, step };
 }
 
+/**
+ * Tick multipliers from -count to count, always including zero. `every` thins
+ * them for short charts; the sequence stays symmetric by trimming the outermost
+ * step when count is not a multiple of `every`.
+ */
+export function axisTickIndices(count, every = 1) {
+  const n = Math.max(0, Math.round(count));
+  const stride = Math.max(1, Math.round(every));
+  const reach = n - (n % stride);
+  const ticks = [];
+  for (let k = -reach; k <= reach; k += stride) ticks.push(k === 0 ? 0 : k);
+  return ticks;
+}
+
 /** Position of the player's net profit on a symmetric [-range, +range] bar, as 0..1. */
 export function leadFraction(playerNetProfit, range) {
   if (!(range > 0)) return 0.5;

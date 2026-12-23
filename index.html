@@ -19,7 +19,12 @@
       <span class="brand-name">House Edge Lab</span>
     </a>
     <div class="top-actions">
-      <button id="resetHeaderBtn" class="top-action" type="button" hidden>Start over</button>
+      <button id="resetHeaderBtn" class="top-action top-action--reset" type="button" hidden aria-label="Start over">
+        <svg class="reset-icon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4.5 9.5h9.3a5.3 5.3 0 0 1 0 10.6H8.4M4.5 9.5l3.7-3.7M4.5 9.5l3.7 3.7"/>
+        </svg>
+        <span class="reset-label">Start over</span>
+      </button>
       <button id="downloadBtn" class="top-action top-action--download" type="button" disabled aria-label="Download CSV">
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M12 3v12m0 0 4.2-4.2M12 15l-4.2-4.2M4.5 20h15"/>
@@ -134,17 +139,6 @@
         </div>
       </div>
 
-      <div class="chart-section">
-        <div class="chart-head">
-          <h2>Net profit</h2>
-          <div class="legend" aria-hidden="true">
-            <span><i class="legend-dot legend-dot--player"></i>You</span>
-            <span><i class="legend-dot legend-dot--house"></i>House</span>
-          </div>
-        </div>
-        <div class="chart" id="chart" role="img" aria-label="Net profit chart. No flips yet."></div>
-      </div>
-
       <dl class="stats" aria-label="Run totals">
         <div class="stat">
           <dt>Total staked</dt>
@@ -163,6 +157,20 @@
           <dd id="statAhead">0<span class="stat-of"> / 100</span></dd>
         </div>
       </dl>
+
+      <div class="chart-section" id="chartSection">
+        <div class="chart-head">
+          <h2>Net profit</h2>
+          <div class="chart-tools">
+            <div class="legend" aria-hidden="true">
+              <span><i class="legend-dot legend-dot--player"></i>You</span>
+              <span><i class="legend-dot legend-dot--house"></i>House</span>
+            </div>
+            <button id="chartToggleBtn" class="chart-toggle" type="button" aria-expanded="false" aria-controls="chart">Larger chart</button>
+          </div>
+        </div>
+        <div class="chart" id="chart" role="img" aria-label="Net profit chart. No flips yet."></div>
+      </div>
     </section>
   </main>
 
