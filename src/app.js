@@ -11,6 +11,7 @@ import {
 import { csvForRun } from "./csv.js";
 import { computeRange, fairNetProfit } from "./scale.js";
 import { signedMoney, money, wholeMoney } from "./format.js";
+import { profitStanding, profitTone, summarizeEdge } from "./summary.js";
 import { createRng } from "./rng.js";
 import { createChart } from "./chart.js";
 import { createLeadBar, createGamesBar, createFairBar } from "./leadbar.js";
@@ -53,9 +54,12 @@ const els = {
   progressBar: $("progressBar"),
 
   settingsBtn: $("settingsBtn"),
+  summaryBtn: $("summaryBtn"),
   downloadBtn: $("downloadBtn"),
 
   runMeta: $("runMeta"),
+  standingActualValue: $("standingActualValue"),
+  standingFairValue: $("standingFairValue"),
   manualControls: $("manualControls"),
   chartHost: $("chart"),
   chartSection: $("chartSection"),
@@ -74,6 +78,21 @@ const els = {
   setupCancelBtn: $("setupCancelBtn"),
   setupSubmitBtn: $("setupSubmitBtn"),
   setupStartOverBtn: $("setupStartOverBtn"),
+
+  summaryDialog: $("summaryDialog"),
+  summaryTitle: $("summaryTitle"),
+  summaryStartOverBtn: $("summaryStartOverBtn"),
+  summaryCloseBtn: $("summaryCloseBtn"),
+  summaryIntro: $("summaryIntro"),
+  summaryActual: $("summaryActual"),
+  summaryActualNote: $("summaryActualNote"),
+  summaryFair: $("summaryFair"),
+  summaryFairNote: $("summaryFairNote"),
+  summaryEdge: $("summaryEdge"),
+  summaryEdgeNote: $("summaryEdgeNote"),
+  summaryHowText: $("summaryHowText"),
+  summaryExpected: $("summaryExpected"),
+  donateStatus: $("donateStatus"),
 
   toast: $("toast"),
 };
@@ -284,6 +303,91 @@ function startOverFromSetup() {
 }
 
 /* ------------------------------------------------------------------ */
+/* Run summary                                                         */
+/* ------------------------------------------------------------------ */
+
+const PAYPAL_CLIENT_ID =
+  "BAAB1EXQzVUu948vIKHyNpUMfqtxfzZe-HdwyUDH5ZBNabrpH2UbRiEL1RfNlNXZEdhrmjcLAJdF72jVqk";
+let paypalRequested = false;
+
+function plural(count, word) {
+  return `${count} ${word}${count === 1 ? "" : "s"}`;
+}
+
+/** Show the PayPal hosted button on first use so the normal sim makes no external requests. */
+function mountDonation() {
+  if (paypalRequested) return;
+  paypalRequested = true;
+  const fail = () => {
+    els.donateStatus.textContent = "Donation button couldn’t load right now.";
+    els.donateStatus.hidden = false;
+  };
+  const script = document.createElement("script");
+  script.src = `https://www.paypal.com/sdk/js?client-id=${PAYPAL_CLIENT_ID}&components=hosted-buttons&enable-funding=venmo&currency=USD`;
+  script.async = true;
+  script.onload = () => {
+    if (!window.paypal?.HostedButtons) {
+      fail();
+      return;
+    }
+    try {
+      window.paypal.HostedButtons({ hostedButtonId: "6KB3XVW7PRYGL" }).render("#paypal-container-6KB3XVW7PRYGL");
+    } catch {
+      fail();
+    }
+  };
+  script.onerror = fail;
+  document.head.append(script);
+}
+
+function paintSummary() {
+  const run = state.run;
+  if (!run) return;
+  const summary = summarize(run);
+  const { playerWins, playerLosses } = summary;
+  const { flips, startingBet, edgePct, edgeBet } = run.config;
+  const math = summarizeEdge({ playerWins, playerLosses, startingBet, edgePct });
+  const edgeName = edgeBet || "house edge";
+
+  els.summaryIntro.textContent = `Over ${plural(flips, "flip")} at ${money(startingBet)} a flip, here’s how the ${edgePct.toFixed(2)}% edge (${edgeName}) added up.`;
+
+  els.summaryActual.textContent = signedMoney(math.playerNetProfit);
+  els.summaryActual.dataset.tone = profitTone(math.playerNetProfit);
+  els.summaryActualNote.textContent = `${plural(playerWins, "win")} × ${signedMoney(math.winProfit)} and ${plural(playerLosses, "loss")} × ${signedMoney(-startingBet)} = ${signedMoney(math.playerNetProfit)}.`;
+
+  els.summaryFair.textContent = signedMoney(math.fairNetProfit);
+  els.summaryFair.dataset.tone = profitTone(math.fairNetProfit);
+  els.summaryFairNote.textContent = `A fair win pays 2× your stake, so every win is ${signedMoney(startingBet)}: (${playerWins} − ${playerLosses}) × ${money(startingBet)} = ${signedMoney(math.fairNetProfit)}.`;
+
+  els.summaryEdge.textContent = money(math.edgeCost);
+  els.summaryEdgeNote.textContent =
+    playerWins === 0
+      ? `You didn’t win a flip this run, so the edge never got its cut — a loss costs the full ${money(startingBet)} either way.`
+      : `Each win was shaded by ${money(math.winShade)}: ${plural(playerWins, "winning flip")} × ${money(math.winShade)} = ${money(math.edgeCost)}.`;
+
+  els.summaryHowText.textContent = `On a fair coin flip, a ${money(startingBet)} bet pays 2× back: ${money(startingBet * 2)} on a win, for a ${signedMoney(startingBet)} profit. With the ${edgePct.toFixed(2)}% ${edgeName} edge, a win only returns ${money(math.winReturn)} — a ${signedMoney(math.winProfit)} profit, ${money(math.winShade)} less. A loss still costs the full ${money(startingBet)}. The house doesn’t need to win more flips; it just takes that shade on every win, and across a run it becomes the difference above.`;
+
+  els.summaryExpected.textContent = `Over ${plural(flips, "flip")}, the edge was expected to take ${money(math.expectedHouseProfit)} (${flips} × ${money(startingBet)} × ${edgePct.toFixed(2)}%). This run it took ${money(math.edgeCost)}.`;
+}
+
+function openSummary() {
+  if (state.phase !== "complete" || !state.run) return;
+  paintSummary();
+  mountDonation();
+  if (!els.summaryDialog.open) {
+    els.summaryDialog.showModal();
+    // Land on the heading rather than Start Over, so a stray tap/Enter never wipes the run.
+    els.summaryTitle.focus({ preventScroll: true });
+  }
+}
+
+function startOverFromSummary() {
+  if (els.summaryDialog.open) els.summaryDialog.close();
+  newRun();
+  openSetupDialog();
+}
+
+/* ------------------------------------------------------------------ */
 /* Ticker and toast                                                    */
 /* ------------------------------------------------------------------ */
 
@@ -378,7 +482,6 @@ function render({ revealMs = 0 } = {}) {
 
   const playerNet = last ? last.playerNetProfit : 0;
   const houseNet = last ? last.houseNetProfit : 0;
-  const leader = last ? last.leader : "Tie";
 
   chart.update({ rows, totalFlips, range, step, revealMs });
 
@@ -389,21 +492,25 @@ function render({ revealMs = 0 } = {}) {
       : `Net profit chart after ${rows.length} of ${totalFlips} flips. You ${signedMoney(playerNet)}, house ${signedMoney(houseNet)}.`,
   );
 
+  els.standingActualValue.textContent = profitStanding(playerNet);
+  els.standingActualValue.dataset.tone = profitTone(playerNet);
+  els.standingFairValue.textContent = profitStanding(fairProfit, { hypothetical: true });
+  els.standingFairValue.dataset.tone = profitTone(fairProfit);
+
   leadbar.update({
     playerNetProfit: playerNet,
     houseNetProfit: houseNet,
-    leader,
     range,
-  });
-
-  gamesbar.update({
-    playerWins: summary.playerWins,
-    houseWins: summary.playerLosses,
   });
 
   fairbar.update({
     fairNetProfit: fairProfit,
     range: fairRange,
+  });
+
+  gamesbar.update({
+    playerWins: summary.playerWins,
+    houseWins: summary.playerLosses,
   });
 
   els.statStaked.textContent = wholeMoney(summary.totalStaked);
@@ -464,6 +571,7 @@ function renderControls(summary, totalFlips) {
     : `Auto-flip · ${strategyLabel(state.autoStrategy)}`;
 
   els.downloadBtn.disabled = summary.flipsDone === 0;
+  els.summaryBtn.hidden = !complete;
   if (els.setupDialog.open) paintSetupDialog();
 }
 
@@ -656,6 +764,7 @@ function finishRun(lastRow) {
   if (!active || active === document.body || active === els.flipBtn || active === els.pauseBtn || active === els.finishBtn) {
     els.newRunBtn.focus({ preventScroll: true });
   }
+  openSummary();
 }
 
 function pauseAuto() {
@@ -689,6 +798,7 @@ function autoFinish() {
 function newRun() {
   if (!state.run) return;
   cancelAutoLoop();
+  if (els.summaryDialog.open) els.summaryDialog.close();
 
   state.run = null;
   state.phase = "ready";
@@ -783,6 +893,12 @@ els.pauseBtn.addEventListener("click", () => {
 els.finishBtn.addEventListener("click", autoFinish);
 els.newRunBtn.addEventListener("click", newRunFromDock);
 els.settingsBtn.addEventListener("click", openSetupDialog);
+els.summaryBtn.addEventListener("click", openSummary);
+els.summaryCloseBtn.addEventListener("click", () => els.summaryDialog.close());
+els.summaryStartOverBtn.addEventListener("click", startOverFromSummary);
+els.summaryDialog.addEventListener("close", () => {
+  if (state.phase === "complete") els.summaryBtn.focus({ preventScroll: true });
+});
 els.downloadBtn.addEventListener("click", downloadCsv);
 
 els.setupForm.addEventListener("submit", submitSetup);

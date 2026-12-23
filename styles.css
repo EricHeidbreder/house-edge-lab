@@ -208,6 +208,15 @@ button:disabled {
   background: #ffffff;
 }
 
+.top-action--summary {
+  background: var(--player-wash);
+  color: var(--ink);
+}
+
+.top-action--summary:hover:not(:disabled) {
+  background: #d5e8e1;
+}
+
 .top-action--settings {
   width: 36px;
   padding: 0;
@@ -972,13 +981,13 @@ button:disabled {
 .position {
   display: flex;
   flex-direction: column;
-  gap: 15px;
+  gap: 12px;
 }
 
 .position-head {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
 }
 
 .position-head-top {
@@ -1000,32 +1009,46 @@ button:disabled {
   font-variant-numeric: tabular-nums;
 }
 
-.position-title {
+.standing {
   margin: 0;
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.standing-row {
+  display: flex;
   align-items: baseline;
-  column-gap: 0.27em;
-  row-gap: 0.04em;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.standing-label {
+  color: var(--label);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.005em;
+}
+
+.standing-value {
+  margin: 0;
   color: var(--ink);
   font-family: var(--serif);
-  font-size: clamp(29px, 3.2vw, 40px);
+  font-size: clamp(23px, 3.1vw, 32px);
   font-weight: 600;
-  line-height: 1.08;
+  line-height: 1.12;
   letter-spacing: -0.022em;
-}
-
-.position-amount {
   font-variant-numeric: tabular-nums;
-  transition: color 0.2s ease;
+  text-align: right;
+  white-space: nowrap;
 }
 
-.position-title[data-leader="house"] .position-amount {
-  color: var(--house-dark);
-}
-
-.position-title[data-leader="player"] .position-amount {
+.standing-value[data-tone="player"] {
   color: var(--player-dark);
+}
+
+.standing-value[data-tone="house"] {
+  color: var(--house-dark);
 }
 
 .leadbar {
@@ -1058,10 +1081,11 @@ button:disabled {
   color: var(--label);
   font-size: 10px;
   font-weight: 800;
-  letter-spacing: 0.11em;
+  letter-spacing: 0.09em;
   line-height: 1.3;
   text-align: center;
   text-transform: uppercase;
+  white-space: nowrap;
 }
 
 /* The games-won bar is a lighter sibling of the dollar bar: same track, quieter fill. */
@@ -1184,7 +1208,23 @@ button:disabled {
   box-shadow:
     0 5px 12px -3px rgba(19, 35, 29, 0.38),
     0 0 0 4px rgba(245, 242, 234, 0.92);
-  transition: left 0.24s var(--ease);
+  transition: left 0.24s var(--ease), border-color 0.18s ease, background 0.18s ease;
+}
+
+.leadbar-knob[data-tone="player"] {
+  border-color: var(--player-dark);
+  background: #f1faf7;
+  box-shadow:
+    0 5px 12px -3px rgba(8, 107, 88, 0.42),
+    0 0 0 4px rgba(245, 242, 234, 0.92);
+}
+
+.leadbar-knob[data-tone="house"] {
+  border-color: var(--house-dark);
+  background: #fdf4f2;
+  box-shadow:
+    0 5px 12px -3px rgba(152, 50, 38, 0.42),
+    0 0 0 4px rgba(245, 242, 234, 0.92);
 }
 
 .leadbar-scale {
@@ -1286,7 +1326,7 @@ button:disabled {
   position: relative;
   width: 100%;
   /* Leave room below the chart for the KPIs so the whole desktop page fits above the dock. */
-  height: clamp(240px, calc(100vh - 640px), 370px);
+  height: clamp(220px, calc(100vh - 680px), 370px);
   min-width: 0;
 }
 
@@ -1483,6 +1523,211 @@ button:disabled {
   color: var(--player-dark);
 }
 
+/* ---------- Run summary dialog ---------- */
+
+.summary-dialog {
+  width: min(calc(100vw - 32px), 620px);
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 24px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow:
+    0 34px 80px -26px rgba(19, 35, 29, 0.58),
+    0 0 0 1px rgba(19, 35, 29, 0.08);
+  overflow: hidden;
+}
+
+.summary-dialog::backdrop {
+  background: rgba(19, 35, 29, 0.44);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+}
+
+.summary {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - 32px);
+}
+
+.summary-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 20px 22px 16px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.summary-heading {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.summary-title {
+  margin: 0;
+  outline: none;
+  font-family: var(--serif);
+  font-size: clamp(23px, 3vw, 30px);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.022em;
+}
+
+.summary-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.summary-head-actions .btn {
+  height: 38px;
+  padding: 0 14px;
+  border-radius: 12px;
+  font-size: 13px;
+}
+
+.summary-body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 18px 22px 24px;
+  overflow: auto;
+}
+
+.summary-intro {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 14px;
+  font-weight: 550;
+  line-height: 1.45;
+}
+
+.summary-steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.summary-step {
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: rgba(19, 35, 29, 0.045);
+}
+
+.summary-step--edge {
+  background: var(--house-wash);
+}
+
+.summary-step-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.summary-step-label {
+  color: var(--label);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  line-height: 1.35;
+  text-transform: uppercase;
+}
+
+.summary-step-value {
+  flex-shrink: 0;
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.summary-step-value[data-tone="player"] {
+  color: var(--player-dark);
+}
+
+.summary-step-value[data-tone="house"] {
+  color: var(--house-dark);
+}
+
+.summary-step--edge .summary-step-value {
+  color: var(--house-dark);
+}
+
+.summary-step-note {
+  margin: 6px 0 0;
+  color: var(--ink-soft);
+  font-size: 13px;
+  font-weight: 550;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+}
+
+.summary-how h3,
+.summary-donate h3 {
+  margin: 0 0 6px;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 750;
+  letter-spacing: -0.01em;
+}
+
+.summary-how p {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+
+.summary-expected {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--player-wash);
+  color: var(--ink-soft);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+}
+
+.summary-donate {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.summary-donate p {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+
+.paypal-slot {
+  min-height: 44px;
+}
+
+.donate-status {
+  color: var(--muted) !important;
+  font-size: 12px !important;
+}
+
 /* ---------- Toast ---------- */
 
 .toast {
@@ -1539,7 +1784,7 @@ button:disabled {
   }
 
   .chart {
-    height: clamp(190px, calc(100vh - 560px), 320px);
+    height: clamp(180px, calc(100vh - 580px), 320px);
   }
 
   .metrics {
@@ -1664,6 +1909,53 @@ button:disabled {
     border-radius: 22px;
   }
 
+  .summary-dialog {
+    width: calc(100vw - 16px);
+    max-height: calc(100dvh - 16px);
+    margin: 8px auto max(8px, env(safe-area-inset-bottom, 0px));
+    border-radius: 20px;
+  }
+
+  .summary {
+    max-height: calc(100dvh - 16px);
+  }
+
+  .summary-head {
+    gap: 8px;
+    padding: 14px 14px 12px 16px;
+  }
+
+  .summary-title {
+    font-size: clamp(20px, 5.8vw, 26px);
+  }
+
+  .summary-head-actions {
+    gap: 6px;
+  }
+
+  .summary-head-actions .btn {
+    height: 36px;
+    padding: 0 12px;
+    font-size: 12.5px;
+  }
+
+  .summary-body {
+    gap: 14px;
+    padding: 14px 16px 20px;
+  }
+
+  .summary-step {
+    padding: 12px 13px;
+  }
+
+  .summary-step-value {
+    font-size: 24px;
+  }
+
+  .summary-step-label {
+    font-size: 10px;
+  }
+
   .setup-dialog .setup {
     gap: 14px;
     padding: 20px 18px;
@@ -1730,11 +2022,15 @@ button:disabled {
   }
 
   .position-head {
-    gap: 4px;
+    gap: 6px;
   }
 
-  .position-title {
-    font-size: clamp(26px, 8vw, 32px);
+  .standing-value {
+    font-size: clamp(20px, 5.8vw, 25px);
+  }
+
+  .standing-label {
+    font-size: 11px;
   }
 
   .leadbar {
@@ -1744,6 +2040,11 @@ button:disabled {
   .leadbar-values {
     font-size: 12px;
     padding: 0 9px;
+  }
+
+  .leadbar-caption {
+    font-size: 9px;
+    letter-spacing: 0.06em;
   }
 
   .leadbar-track-wrap {
@@ -1815,11 +2116,13 @@ button:disabled {
 }
 
 @media (max-width: 520px) {
-  .download-label {
+  .download-label,
+  .summary-label {
     display: none;
   }
 
-  .top-action--download {
+  .top-action--download,
+  .top-action--summary {
     width: 36px;
     padding: 0;
   }
@@ -1847,7 +2150,7 @@ button:disabled {
   }
 
   .stage {
-    gap: 12px;
+    gap: 10px;
   }
 
   .position {
@@ -1860,6 +2163,10 @@ button:disabled {
 
   .chart-section {
     gap: 6px;
+  }
+
+  .chart {
+    height: 140px;
   }
 
   .brand {
@@ -1934,6 +2241,19 @@ button:disabled {
   .legend {
     gap: 9px;
     font-size: 11px;
+  }
+}
+
+@media (max-width: 340px) {
+  /* Keep the longer gauge captions on one line beside the house/you labels. */
+  .leadbar-values {
+    gap: 5px;
+    font-size: 11px;
+  }
+
+  .leadbar-caption {
+    font-size: 8px;
+    letter-spacing: 0.02em;
   }
 }
 

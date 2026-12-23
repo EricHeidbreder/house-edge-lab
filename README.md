@@ -28,7 +28,8 @@ Any equivalent works (`python -m http.server`, `npx serve`, GitHub Pages, …). 
 
    The menu remembers the last strategy you used (shown with a check), so starting another auto run is just **Auto-flip → that strategy**. Esc, Tab, or tapping elsewhere closes the menu without starting; arrow keys, Home/End, and Enter work inside it.
 5. While auto-flipping the bottom dock swaps the manual controls for a live panel with the strategy label, flip count, **Pause** / **Resume**, **Auto-finish** (resolve everything left immediately), and a progress bar. Auto also stops by itself when the run ends.
-6. A finished run stays locked and the dock shows a single **New run** button. It clears the history and opens the setup dialog so the next run can pick fresh settings.
+6. When the last flip resolves, a **run summary** opens on its own. It explains how the house edge works and walks through three numbers from your results: your net profit, what it would have been with no house edge, and the difference (the house edge), with the arithmetic and the expected-vs-actual comparison. **Start Over** and **Close** sit in the summary header, well away from where Flip was tapped; **Start Over** clears the run and opens setup unlocked, while **Close** leaves the finished run to inspect. The summary also carries the PayPal donation button.
+7. A finished run stays locked. The dock shows a single **New run** button (clears the history and opens setup for fresh settings), and a **Summary** button in the top bar reopens the wrap-up if it was closed.
 
 The flips, house edge, and starting bet lock once the run begins (manual or auto), and **Start over** is the way back to change them. Every flip in a run stakes the same starting bet, so mid-run comparisons stay apples to apples.
 
@@ -51,14 +52,20 @@ The dropdown lists real casino bets grouped by game, with the published house ed
 
 ## What you are looking at
 
-- **Right now** — who leads, by how much, plus three tug-of-war bars. The **dollar bar** is symmetric around zero ($0 in the middle) and uses the same dollar range as the chart, so the two always agree. The range starts at five times the starting bet (at least $10), rounds up to a friendly number (…, 50, 100, 200, 250, 500, …), and expands only when the lead outgrows it. Directly below it, the **games won** bar counts resolved flips won by the house (red, left) and by you (teal, right); the knob sits at even wins, is pulled by `(yourWins − houseWins) ÷ flips`, and shows the net win margin inside the ball — green when you lead, red when the house leads, black at 0. That is how a player can win more flips than the house and still lose money on net — the checked-in demo run wins 51 of 100 flips but finishes down $7.54. The third bar, **Fair win rate**, is a hypothetical dollar bar centered on $0 showing what you *would have* netted if a win paid the full 2× stake instead of being shaded by the house edge (net wins × starting bet; the same demo would be +$20 instead of −$7.54).
+- **Right now** — two aligned comparison rows above the gauges: **With house edge** (`You're up +$9.46` / `House is up +$5.73` / `Even`) and **Without house edge** (`You'd be up +$20.00` / `House would be up +$5.73` / `Even`), colored teal when the player is up, red when the house is up. Directly below are three tug-of-war gauges:
+  1. **Profit With House Edge** — the real dollar bar. It is symmetric around zero ($0 in the middle) and uses the same dollar range as the chart, so the two always agree. The range starts at five times the starting bet (at least $10), rounds up to a friendly number (…, 50, 100, 200, 250, 500, …), and expands only when the lead outgrows it.
+  2. **Profit Without House Edge** — a hypothetical dollar bar centered on $0 showing what you *would have* netted if a win paid the full 2× stake instead of being shaded by the house edge (net wins × starting bet; the demo run would be +$20 instead of −$7.54).
+  3. **Total Wins** — counts resolved flips won by the house (red, left) and by you (teal, right); the knob sits at even wins and shows the signed net win margin inside the ball. That is how a player can win more flips than the house and still lose money on net — the checked-in demo run wins 51 of 100 flips but finishes down $7.54.
+
+  Every gauge knob is highlighted with the color of the side it sits on: teal on the right when you're ahead, red on the left when the house is ahead, neutral ink at dead center.
+- **Run summary** — auto-opens at the end of a run (manual, auto, or Auto-finish). It explains that a fair win pays 2× the stake while the house edge shades each winning return (and losses still cost the full stake), then shows your actual net profit, the no-edge profit, and the difference as the realized house-edge cost, including per-flip rounding and the expected-vs-actual comparison. Start Over and Close sit in the header at the top of the sheet.
 - **Net profit** — player (teal) and house (red) cumulative profit against flip number, with a label on each endpoint. The two lines mirror each other because every dollar one side wins the other loses. On narrow screens the chart sits below the bars at a compact height with fewer y-axis labels; **Larger chart** in its header opens it up (and resets on New run). On desktop the chart height adapts to the viewport so the bars, chart, and KPIs fit above the bottom dock.
 - **Additional Metrics** — the two KPIs, **Total staked** and **Expected house profit** (what the house would clear if every flip landed exactly on expectation), sit below the chart. On narrow screens they are tucked behind a closed **Additional Metrics** disclosure so the bars and the short chart still fit on one screen without scrolling; on desktop the KPIs are always visible at the bottom. Actual profit stays visible in the headline and on the dollar bar's labels.
 - **Download CSV** — available after the first flip, mid-run included. One row per resolved flip; Auto-finish writes each remaining flip individually.
 
 All play controls live in a fixed bottom action dock: the ticker sits just above the manual row (**Heads/Tails**, **Flip**, **Auto-flip**), and when auto-flip runs or pauses the manual row is replaced by the live auto panel. On narrow screens the dock spans the width of the screen with safe-area padding so thumbs stay off the chart and bars. The gear button in the top bar opens run settings or starts over.
 
-Keyboard: every control is a normal focusable button, input, or select; the skip link jumps straight to the results. The setup dialog opens with focus on its heading so a phone keyboard does not pop up immediately; dismissing it without confirming restores the last applied values. The Auto-flip menu behaves like a menu of radio options, returns focus to its button on Esc, and hands focus to **Pause** once a run starts. **New run** clears the run and returns focus to the setup dialog.
+Keyboard: every control is a normal focusable button, input, or select; the skip link jumps straight to the results. The setup dialog and run summary each open with focus on their heading so a phone keyboard does not pop up and a stray Enter never triggers Start Over; dismissing setup without confirming restores the last applied values. The Auto-flip menu behaves like a menu of radio options, returns focus to its button on Esc, and hands focus to **Pause** once a run starts. **New run** clears the run and returns focus to the setup dialog; closing the summary returns focus to the top-bar Summary button.
 
 ## The math
 
@@ -143,6 +150,7 @@ src/
   simulator.js                  Pure run logic: validation, payouts, strategies, totals
   csv.js                        CSV serializer (shared by the page and the Node generator)
   scale.js                      Nice-number ranges shared by the chart and lead bar
+  summary.js                    Standing labels, tones, and house-edge summary math
   format.js                     Money formatting
   rng.js                        Random source for the page
   chart.js                      Animated inline-SVG line chart
@@ -163,7 +171,7 @@ The simulator, CSV, scale, and format modules are plain ES modules with no DOM a
 npm test
 ```
 
-Uses Node's built-in test runner (Node 20+; no install step). Coverage includes payout math at every house-edge preset (including cent rounding at 2.70%, 0.43%, and 16.67%), the locked starting bet, the preset list and default, edge validation in hundredth steps (0–50%), stake boundaries, all auto strategies and their default picks, previous-pick carry-over, mirroring totals, exact ties, the games-won fraction, net wins and fair net profit, signed number formatting, the 1,000-flip cap, CSV column order and formatting, BOM/CRLF output, RFC 4180 escaping, mid-run CSV export, equality of stepped and Auto-finished runs for the same random stream, and the checked-in sample (including its 51-wins-but-down-$7.54 finish).
+Uses Node's built-in test runner (Node 20+; no install step). Coverage includes payout math at every house-edge preset (including cent rounding at 2.70%, 0.43%, and 16.67%), the locked starting bet, the preset list and default, edge validation in hundredth steps (0–50%), stake boundaries, all auto strategies and their default picks, previous-pick carry-over, mirroring totals, exact ties, the games-won fraction, net wins, fair net profit, the summary standing/tone helpers and house-edge math (including per-win rounding, all-loss runs, and zero edge), signed number formatting, the 1,000-flip cap, CSV column order and formatting, BOM/CRLF output, RFC 4180 escaping, mid-run CSV export, equality of stepped and Auto-finished runs for the same random stream, and the checked-in sample (including its 51-wins-but-down-$7.54 finish).
 
 ## Deploy to GitHub Pages
 
@@ -180,4 +188,4 @@ All asset paths are relative (`./styles.css`, `./src/app.js`), so the page works
 - Built for current evergreen browsers (ES modules, `ResizeObserver`, CSS `:has()`).
 - Buttons and links use `touch-action: manipulation`, so rapid taps on Flip or other controls never trigger mobile double-tap zoom while pinch zoom still works.
 - Reduced-motion preferences disable line-reveal animation and transition effects.
-- Nothing leaves the page: no analytics, storage, or network calls.
+- Nothing leaves the page until the run summary opens: the PayPal hosted-button SDK loads lazily on first summary view so the donation button works; there are no analytics, storage, or other network calls.

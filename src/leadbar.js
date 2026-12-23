@@ -8,6 +8,7 @@ import { leadFraction, netWins, winFraction } from "./scale.js";
 function paintBar({ fill, knob, fraction, side }) {
   const pct = fraction * 100;
   knob.style.left = `${pct.toFixed(2)}%`;
+  knob.dataset.tone = side;
 
   if (side === "house") {
     fill.className = "leadbar-fill is-house";
@@ -30,9 +31,6 @@ function paintBar({ fill, knob, fraction, side }) {
  * using the same dollar range as the line chart.
  */
 export function createLeadBar(root) {
-  const title = root.querySelector("#positionTitle");
-  const leaderName = root.querySelector("#leaderName");
-  const leaderAmount = root.querySelector("#leaderAmount");
   const houseLabel = root.querySelector("#housePosition");
   const playerLabel = root.querySelector("#playerPosition");
   const track = root.querySelector("#leadTrack");
@@ -43,22 +41,7 @@ export function createLeadBar(root) {
 
   track.setAttribute("role", "img");
 
-  function update({ playerNetProfit, houseNetProfit, leader, range }) {
-    if (leader === "Player") {
-      leaderName.textContent = "You’re ahead";
-      // Leading space keeps the accessible text readable; flex gap controls the visual spacing.
-      leaderAmount.textContent = ` ${signedMoney(playerNetProfit)}`;
-      title.dataset.leader = "player";
-    } else if (leader === "House") {
-      leaderName.textContent = "House is ahead";
-      leaderAmount.textContent = ` ${signedMoney(houseNetProfit)}`;
-      title.dataset.leader = "house";
-    } else {
-      leaderName.textContent = "All square";
-      leaderAmount.textContent = "";
-      title.dataset.leader = "tie";
-    }
-
+  function update({ playerNetProfit, houseNetProfit, range }) {
     houseLabel.textContent = `House ${signedMoney(houseNetProfit)}`;
     playerLabel.textContent = `You ${signedMoney(playerNetProfit)}`;
 
@@ -119,8 +102,8 @@ export function createGamesBar() {
     track.setAttribute(
       "aria-label",
       total === 0
-        ? "Games won bar: no flips yet."
-        : `Games won bar: you won ${playerWins} of ${total}, house won ${houseWins}; ${standing}.`,
+        ? "Total wins bar: no flips yet."
+        : `Total wins bar: you won ${playerWins} of ${total}, house won ${houseWins}; ${standing}.`,
     );
   }
 
@@ -154,8 +137,8 @@ export function createFairBar() {
     track.setAttribute(
       "aria-label",
       fairNetProfit === 0
-        ? `Fair win rate bar: without the house edge you would break even. Scale ${axisMoney(-range)} to ${axisMoney(range)}.`
-        : `Fair win rate bar: without the house edge you would ${fairNetProfit > 0 ? "win" : "lose"} ${signedMoney(Math.abs(fairNetProfit))}. Scale ${axisMoney(-range)} to ${axisMoney(range)}.`,
+        ? `Profit without house edge bar: without the house edge you would break even. Scale ${axisMoney(-range)} to ${axisMoney(range)}.`
+        : `Profit without house edge bar: without the house edge you would ${fairNetProfit > 0 ? "win" : "lose"} ${signedMoney(Math.abs(fairNetProfit))}. Scale ${axisMoney(-range)} to ${axisMoney(range)}.`,
     );
   }
 

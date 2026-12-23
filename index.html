@@ -25,6 +25,12 @@
         </svg>
         <span class="download-label">Download CSV</span>
       </button>
+      <button id="summaryBtn" class="top-action top-action--summary" type="button" aria-label="Run summary" title="Run summary" hidden>
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M6 3.5h8.5L19 8v12.5H6zM14 3.5V8h5M9 12h7M9 15.5h7"/>
+        </svg>
+        <span class="summary-label">Summary</span>
+      </button>
       <button id="settingsBtn" class="top-action top-action--settings" type="button" aria-label="Run settings" title="Run settings">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <circle cx="12" cy="12" r="3.2"/>
@@ -42,13 +48,22 @@
             <div class="section-label">Right now</div>
             <div class="run-meta" id="runMeta"></div>
           </div>
-          <h1 class="position-title" id="positionTitle">
-            <span id="leaderName">All square</span><span class="position-amount" id="leaderAmount"></span>
-          </h1>
+          <h1 class="sr-only">Simulation results</h1>
+          <dl class="standing" aria-label="Profit comparison">
+            <div class="standing-row">
+              <dt class="standing-label">With house edge</dt>
+              <dd class="standing-value" id="standingActualValue" data-tone="tie">Even</dd>
+            </div>
+            <div class="standing-row">
+              <dt class="standing-label">Without house edge</dt>
+              <dd class="standing-value" id="standingFairValue" data-tone="tie">Even</dd>
+            </div>
+          </dl>
         </div>
-        <div class="leadbar" aria-label="Lead bar">
+        <div class="leadbar leadbar--actual" aria-label="Profit with house edge bar">
           <div class="leadbar-values">
             <span class="leadbar-side leadbar-side--house" id="housePosition">House $0.00</span>
+            <span class="leadbar-caption">Profit With House Edge</span>
             <span class="leadbar-side leadbar-side--player" id="playerPosition">You $0.00</span>
           </div>
           <div class="leadbar-track-wrap">
@@ -66,35 +81,35 @@
             <span id="scaleMax">+$50</span>
           </div>
         </div>
-        <div class="leadbar leadbar--games" id="gamesBar">
-          <div class="leadbar-values">
-            <span class="leadbar-side leadbar-side--house" id="houseWins">House 0</span>
-            <span class="leadbar-caption">Games won</span>
-            <span class="leadbar-side leadbar-side--player" id="playerWins">You 0</span>
-          </div>
-          <div class="leadbar-track-wrap">
-            <div class="leadbar-track" id="gamesTrack" role="img" aria-label="Games won bar">
-              <div class="leadbar-zone leadbar-zone--house"></div>
-              <div class="leadbar-zone leadbar-zone--player"></div>
-              <div class="leadbar-fill" id="gamesFill"></div>
-              <div class="leadbar-zero" aria-hidden="true"></div>
-              <div class="leadbar-knob" id="gamesKnob"><span class="leadbar-knob-value" id="gamesKnobValue">0</span></div>
-            </div>
-          </div>
-        </div>
-        <div class="leadbar leadbar--fair" id="fairBar">
+        <div class="leadbar leadbar--fair" id="fairBar" aria-label="Profit without house edge bar">
           <div class="leadbar-values">
             <span class="leadbar-side leadbar-side--house" id="fairHouse">House $0.00</span>
-            <span class="leadbar-caption">Fair win rate</span>
+            <span class="leadbar-caption">Profit Without House Edge</span>
             <span class="leadbar-side leadbar-side--player" id="fairPlayer">You $0.00</span>
           </div>
           <div class="leadbar-track-wrap">
-            <div class="leadbar-track" id="fairTrack" role="img" aria-label="Fair win rate bar">
+            <div class="leadbar-track" id="fairTrack" role="img" aria-label="Profit without house edge bar">
               <div class="leadbar-zone leadbar-zone--house"></div>
               <div class="leadbar-zone leadbar-zone--player"></div>
               <div class="leadbar-fill" id="fairFill"></div>
               <div class="leadbar-zero" aria-hidden="true"></div>
               <div class="leadbar-knob" id="fairKnob"></div>
+            </div>
+          </div>
+        </div>
+        <div class="leadbar leadbar--games" id="gamesBar" aria-label="Total wins bar">
+          <div class="leadbar-values">
+            <span class="leadbar-side leadbar-side--house" id="houseWins">House 0</span>
+            <span class="leadbar-caption">Total Wins</span>
+            <span class="leadbar-side leadbar-side--player" id="playerWins">You 0</span>
+          </div>
+          <div class="leadbar-track-wrap">
+            <div class="leadbar-track" id="gamesTrack" role="img" aria-label="Total wins bar">
+              <div class="leadbar-zone leadbar-zone--house"></div>
+              <div class="leadbar-zone leadbar-zone--player"></div>
+              <div class="leadbar-fill" id="gamesFill"></div>
+              <div class="leadbar-zero" aria-hidden="true"></div>
+              <div class="leadbar-knob" id="gamesKnob"><span class="leadbar-knob-value" id="gamesKnobValue">0</span></div>
             </div>
           </div>
         </div>
@@ -238,6 +253,67 @@
         <button id="setupSubmitBtn" class="btn btn-primary" type="submit">Enter sim</button>
       </div>
     </form>
+  </dialog>
+
+  <dialog class="summary-dialog" id="summaryDialog" aria-labelledby="summaryTitle">
+    <div class="summary">
+      <div class="summary-head">
+        <div class="summary-heading">
+          <div class="section-label">Run complete</div>
+          <h2 class="summary-title" id="summaryTitle" tabindex="-1">What the house edge cost you</h2>
+        </div>
+        <div class="summary-head-actions">
+          <button id="summaryStartOverBtn" class="btn btn-primary" type="button">Start Over</button>
+          <button id="summaryCloseBtn" class="setup-close" type="button" aria-label="Close summary">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <path d="M6 6l12 12M18 6 6 18"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="summary-body">
+        <p class="summary-intro" id="summaryIntro"></p>
+
+        <ol class="summary-steps">
+          <li class="summary-step">
+            <div class="summary-step-head">
+              <span class="summary-step-label">Here’s your net profit</span>
+              <span class="summary-step-value" id="summaryActual">$0.00</span>
+            </div>
+            <p class="summary-step-note" id="summaryActualNote"></p>
+          </li>
+          <li class="summary-step">
+            <div class="summary-step-head">
+              <span class="summary-step-label">Without a house edge, you’d have</span>
+              <span class="summary-step-value" id="summaryFair">$0.00</span>
+            </div>
+            <p class="summary-step-note" id="summaryFairNote"></p>
+          </li>
+          <li class="summary-step summary-step--edge">
+            <div class="summary-step-head">
+              <span class="summary-step-label">The difference? That’s the house edge</span>
+              <span class="summary-step-value" id="summaryEdge">$0.00</span>
+            </div>
+            <p class="summary-step-note" id="summaryEdgeNote"></p>
+          </li>
+        </ol>
+
+        <section class="summary-how" aria-labelledby="summaryHowTitle">
+          <h3 id="summaryHowTitle">How the house edge works</h3>
+          <p id="summaryHowText"></p>
+        </section>
+
+        <p class="summary-expected" id="summaryExpected"></p>
+
+        <section class="summary-donate" aria-labelledby="summaryDonateTitle">
+          <h3 id="summaryDonateTitle">Enjoying the House Edge Lab?</h3>
+          <p>Help keep the coin flips coming.</p>
+          <div class="paypal-slot" id="paypal-container-6KB3XVW7PRYGL"></div>
+          <p class="donate-status" id="donateStatus" hidden></p>
+        </section>
+      </div>
+    </div>
   </dialog>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
