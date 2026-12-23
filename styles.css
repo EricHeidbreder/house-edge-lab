@@ -62,7 +62,16 @@ select {
 
 button {
   cursor: pointer;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
   -webkit-tap-highlight-color: transparent;
+}
+
+a,
+label,
+select {
+  touch-action: manipulation;
 }
 
 button:disabled {

@@ -178,5 +178,6 @@ All asset paths are relative (`./styles.css`, `./src/app.js`), so the page works
 ## Notes
 
 - Built for current evergreen browsers (ES modules, `ResizeObserver`, CSS `:has()`).
+- Buttons and links use `touch-action: manipulation`, so rapid taps on Flip or other controls never trigger mobile double-tap zoom while pinch zoom still works.
 - Reduced-motion preferences disable line-reveal animation and transition effects.
 - Nothing leaves the page: no analytics, storage, or network calls.
