@@ -19,17 +19,18 @@ Any equivalent works (`python -m http.server`, `npx serve`, GitHub Pages, …). 
 
 ## How to play
 
-1. Set **Flips** (1–1,000), **House edge** (pick a casino bet from the dropdown), and **Starting bet** (whole dollars, $1–$1,000). The defaults are 100 flips, Single-Zero Roulette (2.70%), and $10.
-2. Pick **Heads** or **Tails** and press **Flip**. Your pick stays selected for the next flip.
-3. Or press **Auto-flip** to open its strategy menu and pick one — auto-flipping starts right away with that strategy:
+1. On load a **Run setup** dialog asks for **Flips** (1–1,000), **House edge** (pick a casino bet from the dropdown), and **Starting bet** (whole dollars, $1–$1,000). The defaults are 100 flips, Single-Zero Roulette (2.70%), and $10. Press **Enter sim** to close the dialog and start; **Cancel** or closing without confirming restores the last applied values.
+2. After setup, the fields leave the page and a compact summary sits in the **Right now** header (for example `100 flips · 2.70% Single-Zero · $10 bet`). The **gear** button in the top bar reopens the same dialog at any time — edit and **Enter sim** while ready, or use **Start over** to clear the run and unlock the fields. While a run is in progress or finished, the dialog shows the locked settings and only offers **Start over** and **Close**.
+3. Pick **Heads** or **Tails** and press **Flip**. Your pick stays selected for the next flip.
+4. Or press **Auto-flip** to open its strategy menu and pick one — auto-flipping starts right away with that strategy:
    - **All Heads**, **All Tails**, **Random**
    - **Same as Previous**, **Opposite of Previous** — these look at the previous pick, including earlier manual picks. With no previous pick, Same starts on Heads and Opposite starts on Tails.
 
    The menu remembers the last strategy you used (shown with a check), so starting another auto run is just **Auto-flip → that strategy**. Esc, Tab, or tapping elsewhere closes the menu without starting; arrow keys, Home/End, and Enter work inside it.
-4. While auto-flipping you can **Pause** and **Resume**, or press **Auto-finish** to resolve everything left immediately. Auto also stops by itself when the run ends. The Auto-flip button hides while an auto run is live or paused and returns with the next run.
-5. A finished run stays locked. **New run** clears the history, keeps the flip count, house edge, and starting bet, and unlocks the fields.
+5. While auto-flipping the bottom dock swaps the manual controls for a live panel with the strategy label, flip count, **Pause** / **Resume**, **Auto-finish** (resolve everything left immediately), and a progress bar. Auto also stops by itself when the run ends.
+6. A finished run stays locked and the dock shows a single **New run** button. It clears the history and opens the setup dialog so the next run can pick fresh settings.
 
-Flips, the house edge, and the starting bet all lock on the first flip (manual or auto). Every flip in a run stakes the same starting bet, so mid-run comparisons stay apples to apples.
+The flips, house edge, and starting bet lock once the run begins (manual or auto), and **Start over** is the way back to change them. Every flip in a run stakes the same starting bet, so mid-run comparisons stay apples to apples.
 
 ### House edge presets
 
@@ -50,14 +51,14 @@ The dropdown lists real casino bets grouped by game, with the published house ed
 
 ## What you are looking at
 
-- **Right now** — who leads, by how much, plus two tug-of-war bars. The **dollar bar** is symmetric around zero ($0 in the middle) and uses the same dollar range as the chart, so the two always agree. The range starts at five times the starting bet (at least $10), rounds up to a friendly number (…, 50, 100, 200, 250, 500, …), and expands only when the lead outgrows it. Directly below it, the **games won** bar counts resolved flips won by the house (red, left) and by you (teal, right); the knob sits at even wins and is pulled by `(yourWins − houseWins) ÷ flips`. That is how a player can win more flips than the house and still lose money on net — the checked-in demo run wins 51 of 100 flips but finishes down $7.54.
-- **Run totals** — just two numbers: **Total staked** and **Expected house profit** (what the house would clear if every flip landed exactly on expectation). Actual profit stays visible in the headline and on the dollar bar's labels.
-- **Net profit** — player (teal) and house (red) cumulative profit against flip number, with a label on each endpoint. The two lines mirror each other because every dollar one side wins the other loses. On narrow screens the chart sits below the totals at a compact height with fewer y-axis labels; **Larger chart** in its header opens it up (and resets on New run).
+- **Right now** — who leads, by how much, plus three tug-of-war bars. The **dollar bar** is symmetric around zero ($0 in the middle) and uses the same dollar range as the chart, so the two always agree. The range starts at five times the starting bet (at least $10), rounds up to a friendly number (…, 50, 100, 200, 250, 500, …), and expands only when the lead outgrows it. Directly below it, the **games won** bar counts resolved flips won by the house (red, left) and by you (teal, right); the knob sits at even wins, is pulled by `(yourWins − houseWins) ÷ flips`, and shows the net win margin inside the ball — green when you lead, red when the house leads, black at 0. That is how a player can win more flips than the house and still lose money on net — the checked-in demo run wins 51 of 100 flips but finishes down $7.54. The third bar, **Fair win rate**, is a hypothetical dollar bar centered on $0 showing what you *would have* netted if a win paid the full 2× stake instead of being shaded by the house edge (net wins × starting bet; the same demo would be +$20 instead of −$7.54).
+- **Net profit** — player (teal) and house (red) cumulative profit against flip number, with a label on each endpoint. The two lines mirror each other because every dollar one side wins the other loses. On narrow screens the chart sits below the bars at a compact height with fewer y-axis labels; **Larger chart** in its header opens it up (and resets on New run). On desktop the chart height adapts to the viewport so the bars, chart, and KPIs fit above the bottom dock.
+- **Additional Metrics** — the two KPIs, **Total staked** and **Expected house profit** (what the house would clear if every flip landed exactly on expectation), sit below the chart. On narrow screens they are tucked behind a closed **Additional Metrics** disclosure so the bars and the short chart still fit on one screen without scrolling; on desktop the KPIs are always visible at the bottom. Actual profit stays visible in the headline and on the dollar bar's labels.
 - **Download CSV** — available after the first flip, mid-run included. One row per resolved flip; Auto-finish writes each remaining flip individually.
 
-On desktop the left rail holds Heads/Tails on one row and Flip + Auto-flip side by side on the next. On tablets and phones the layout collapses to one column: Heads/Tails, Flip, and Auto-flip share a single row (the auto button shortens to **Auto** on the smallest screens), the two bars and the two-item totals row sit directly underneath, and the short chart follows — so the controls, both bars, the totals, and the chart stay on screen together on common phone sizes. On the smallest phones **Start over** becomes an icon-only button (still labelled for screen readers).
+All play controls live in a fixed bottom action dock: the ticker sits just above the manual row (**Heads/Tails**, **Flip**, **Auto-flip**), and when auto-flip runs or pauses the manual row is replaced by the live auto panel. On narrow screens the dock spans the width of the screen with safe-area padding so thumbs stay off the chart and bars. The gear button in the top bar opens run settings or starts over.
 
-Keyboard: every control is a normal focusable button, input, or select; the skip link jumps straight to the results. The Auto-flip menu behaves like a menu of radio options, returns focus to its button on Esc, and hands focus to **Pause** once a run starts.
+Keyboard: every control is a normal focusable button, input, or select; the skip link jumps straight to the results. The setup dialog opens with focus on its heading so a phone keyboard does not pop up immediately; dismissing it without confirming restores the last applied values. The Auto-flip menu behaves like a menu of radio options, returns focus to its button on Esc, and hands focus to **Pause** once a run starts. **New run** clears the run and returns focus to the setup dialog.
 
 ## The math
 
@@ -145,7 +146,7 @@ src/
   format.js                     Money formatting
   rng.js                        Random source for the page
   chart.js                      Animated inline-SVG line chart
-  leadbar.js                    Headline, dollar tug-of-war bar, and games-won bar
+  leadbar.js                    Headline, dollar bar, games-won bar, and fair win rate bar
   app.js                        State machine and DOM wiring
 scripts/
   generate-sample-csv.mjs       Reproducible sample generator
@@ -162,7 +163,7 @@ The simulator, CSV, scale, and format modules are plain ES modules with no DOM a
 npm test
 ```
 
-Uses Node's built-in test runner (Node 20+; no install step). Coverage includes payout math at every house-edge preset (including cent rounding at 2.70%, 0.43%, and 16.67%), the locked starting bet, the preset list and default, edge validation in hundredth steps (0–50%), stake boundaries, all auto strategies and their default picks, previous-pick carry-over, mirroring totals, exact ties, the games-won fraction, the 1,000-flip cap, CSV column order and formatting, BOM/CRLF output, RFC 4180 escaping, mid-run CSV export, equality of stepped and Auto-finished runs for the same random stream, and the checked-in sample (including its 51-wins-but-down-$7.54 finish).
+Uses Node's built-in test runner (Node 20+; no install step). Coverage includes payout math at every house-edge preset (including cent rounding at 2.70%, 0.43%, and 16.67%), the locked starting bet, the preset list and default, edge validation in hundredth steps (0–50%), stake boundaries, all auto strategies and their default picks, previous-pick carry-over, mirroring totals, exact ties, the games-won fraction, net wins and fair net profit, signed number formatting, the 1,000-flip cap, CSV column order and formatting, BOM/CRLF output, RFC 4180 escaping, mid-run CSV export, equality of stepped and Auto-finished runs for the same random stream, and the checked-in sample (including its 51-wins-but-down-$7.54 finish).
 
 ## Deploy to GitHub Pages
 

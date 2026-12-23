@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { niceCeil, niceStep, computeRange, leadFraction, winFraction, axisTickIndices } from "../src/scale.js";
-import { signedMoney, money, wholeMoney, axisMoney } from "../src/format.js";
+import { niceCeil, niceStep, computeRange, leadFraction, winFraction, axisTickIndices, netWins, fairNetProfit } from "../src/scale.js";
+import { signedMoney, money, wholeMoney, axisMoney, signedWhole } from "../src/format.js";
 
 test("niceCeil rounds up to 1, 2, 2.5, or 5 times a power of ten", () => {
   assert.equal(niceCeil(10), 10);
@@ -54,6 +54,31 @@ test("leadFraction maps player profit onto a symmetric range and clamps safely",
   assert.equal(leadFraction(999, 100), 1);
   assert.equal(leadFraction(-999, 100), 0);
   assert.equal(leadFraction(10, 0), 0.5);
+});
+
+test("netWins is player wins minus house wins", () => {
+  assert.equal(netWins(0, 0), 0);
+  assert.equal(netWins(51, 49), 2);
+  assert.equal(netWins(47, 53), -6);
+  assert.equal(netWins(5, 5), 0);
+});
+
+test("fairNetProfit is the net wins times the stake (no house edge)", () => {
+  assert.equal(fairNetProfit(0, 0, 10), 0);
+  assert.equal(fairNetProfit(51, 49, 10), 20);
+  assert.equal(fairNetProfit(47, 53, 10), -60);
+  assert.equal(fairNetProfit(100, 0, 1000), 100000);
+  assert.equal(fairNetProfit(5, 5, 25), 0);
+});
+
+test("signedWhole shows +, true minus, and unsigned zero", () => {
+  assert.equal(signedWhole(0), "0");
+  assert.equal(signedWhole(-0), "0");
+  assert.equal(signedWhole(3), "+3");
+  assert.equal(signedWhole(-6), "\u22126");
+  assert.equal(signedWhole(1234), "+1,234");
+  assert.equal(signedWhole(-1234), "\u22121,234");
+  assert.equal(signedWhole(NaN), "0");
 });
 
 test("winFraction centers even games and pulls to the far side on a sweep", () => {

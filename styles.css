@@ -102,13 +102,26 @@ button:disabled {
   transform: none;
 }
 
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
 /* ---------- Top bar ---------- */
 
 .topbar {
   width: 100%;
-  max-width: 1320px;
+  max-width: 1120px;
   margin: 0 auto;
-  padding: 26px clamp(20px, 4vw, 48px) 0;
+  padding: 22px clamp(20px, 4vw, 48px) 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -177,11 +190,6 @@ button:disabled {
   background: rgba(19, 35, 29, 0.07);
 }
 
-.reset-icon {
-  display: none;
-  flex-shrink: 0;
-}
-
 .top-action--download {
   background: rgba(255, 255, 255, 0.56);
   box-shadow: inset 0 0 0 1px rgba(19, 35, 29, 0.08);
@@ -191,43 +199,41 @@ button:disabled {
   background: #ffffff;
 }
 
+.top-action--settings {
+  width: 36px;
+  padding: 0;
+  border-radius: 50%;
+}
+
+.top-action--settings svg {
+  transition: transform 0.3s var(--ease);
+}
+
+.top-action--settings:hover svg {
+  transform: rotate(35deg);
+}
+
 .top-action:disabled {
   opacity: 0.34;
 }
 
-/* ---------- App grid ---------- */
+/* ---------- App column ---------- */
 
 .app {
   width: 100%;
-  max-width: 1320px;
+  max-width: 1120px;
   margin: 0 auto;
   flex: 1;
-  padding: clamp(26px, 3.3vw, 44px) clamp(20px, 4vw, 48px) 56px;
-  display: grid;
-  grid-template-columns: clamp(276px, 27vw, 340px) minmax(0, 1fr);
-  column-gap: 0;
-  row-gap: 30px;
-  align-items: start;
-  align-content: start;
-}
-
-.controls {
-  position: sticky;
-  top: 24px;
-  min-width: 0;
+  padding: clamp(18px, 2.4vw, 28px) clamp(20px, 4vw, 48px) calc(132px + env(safe-area-inset-bottom, 0px));
   display: flex;
   flex-direction: column;
-  gap: 26px;
-  padding-right: clamp(26px, 3.2vw, 46px);
-  border-right: 1px solid var(--line);
 }
 
 .stage {
   min-width: 0;
-  padding-left: clamp(32px, 4.2vw, 64px);
   display: flex;
   flex-direction: column;
-  gap: 30px;
+  gap: clamp(22px, 2.8vw, 30px);
 }
 
 .section-label {
@@ -432,26 +438,162 @@ button:disabled {
   line-height: 1.4;
 }
 
-/* ---------- Manual play ---------- */
+/* ---------- Setup dialog ---------- */
 
-.manual {
-  display: flex;
-  flex-direction: column;
-  gap: 11px;
+.setup-dialog {
+  width: min(calc(100vw - 32px), 470px);
+  max-height: calc(100vh - 32px);
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 24px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow:
+    0 34px 80px -26px rgba(19, 35, 29, 0.58),
+    0 0 0 1px rgba(19, 35, 29, 0.08);
+  overflow: auto;
 }
 
-/* Heads/Tails, Flip, and the Auto-flip trigger. On desktop the picker takes the
-   first row and Flip + Auto-flip share the second; single-column layouts fit all
-   three on one row. */
+.setup-dialog::backdrop {
+  background: rgba(19, 35, 29, 0.44);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+}
+
+.setup-dialog .setup {
+  gap: 16px;
+  padding: 24px;
+}
+
+.setup-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.setup-heading {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.setup-title {
+  margin: 0;
+  outline: none;
+  font-family: var(--serif);
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.022em;
+}
+
+.setup-close {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(19, 35, 29, 0.06);
+  color: var(--ink-soft);
+  transition: background 0.16s ease, color 0.16s ease;
+}
+
+.setup-close:hover {
+  background: rgba(19, 35, 29, 0.11);
+  color: var(--ink);
+}
+
+.setup-dialog .form-error {
+  margin-top: -4px;
+}
+
+.setup-note {
+  margin: -4px 0 0;
+  padding: 10px 12px;
+  border-radius: 11px;
+  background: var(--player-wash);
+  color: var(--ink-soft);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.setup-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.setup-actions .btn {
+  height: 46px;
+  padding: 0 18px;
+  border-radius: 13px;
+  font-size: 14px;
+}
+
+.btn-secondary {
+  background: rgba(19, 35, 29, 0.06);
+  color: var(--ink);
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background: rgba(19, 35, 29, 0.11);
+}
+
+/* ---------- Manual play (bottom action dock) ---------- */
+
+.action-dock {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 40;
+  padding: 6px clamp(20px, 4vw, 48px) calc(10px + env(safe-area-inset-bottom, 0px));
+  background: rgba(251, 249, 244, 0.93);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  border-top: 1px solid var(--line);
+  box-shadow: 0 -18px 38px -30px rgba(19, 35, 29, 0.55);
+}
+
+.action-dock-inner {
+  width: 100%;
+  max-width: 1024px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.action-dock .ticker {
+  min-height: 18px;
+  font-size: 12.5px;
+}
+
+.manual {
+  display: block;
+}
+
+/* Heads/Tails, Flip, and the Auto-flip trigger stay on one compact row in the dock. */
 .action-row {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: stretch;
   gap: 8px;
 }
 
 .action-row .side-picker {
-  flex: 1 1 100%;
+  flex: 0 0 auto;
+  grid-template-columns: auto auto;
 }
 
 .action-row #flipBtn {
@@ -474,8 +616,8 @@ button:disabled {
   display: flex;
   align-items: center;
   gap: 9px;
-  height: 48px;
-  padding: 0 13px;
+  height: 56px;
+  padding: 0 15px;
   border: 0;
   border-radius: 14px;
   background: rgba(19, 35, 29, 0.055);
@@ -567,9 +709,9 @@ button:disabled {
 
 .btn-xl {
   width: 100%;
-  height: 60px;
+  height: 56px;
   border-radius: 16px;
-  font-size: 17px;
+  font-size: 16px;
 }
 
 .ticker {
@@ -615,7 +757,7 @@ button:disabled {
 }
 
 .btn-auto-trigger {
-  height: 60px;
+  height: 56px;
   padding: 0 18px;
   gap: 6px;
   border-radius: 16px;
@@ -644,7 +786,7 @@ button:disabled {
 
 .auto-menu {
   position: absolute;
-  top: calc(100% + 8px);
+  bottom: calc(100% + 8px);
   right: 0;
   z-index: 30;
   width: 228px;
@@ -657,7 +799,7 @@ button:disabled {
   box-shadow:
     0 20px 44px -18px rgba(19, 35, 29, 0.5),
     0 0 0 1px rgba(19, 35, 29, 0.08);
-  transform-origin: top right;
+  transform-origin: bottom right;
   animation: menu-in 0.16s var(--ease);
 }
 
@@ -668,7 +810,7 @@ button:disabled {
 @keyframes menu-in {
   from {
     opacity: 0;
-    transform: translateY(-5px) scale(0.97);
+    transform: translateY(5px) scale(0.97);
   }
   to {
     opacity: 1;
@@ -734,8 +876,26 @@ button:disabled {
 /* ---------- Auto play (running / paused) ---------- */
 
 #autoLive {
-  padding-top: 20px;
-  border-top: 1px solid var(--line);
+  padding-top: 0;
+  border-top: 0;
+}
+
+@media (min-width: 641px) {
+  #autoLive {
+    display: grid;
+    grid-template-columns: minmax(160px, 1fr) minmax(280px, 360px);
+    align-items: center;
+    gap: 8px 18px;
+  }
+
+  #autoLive .auto-live-head {
+    margin-bottom: 0;
+  }
+
+  #autoLive .progress {
+    grid-column: 1 / -1;
+    margin-top: 0;
+  }
 }
 
 .btn-auto {
@@ -812,6 +972,25 @@ button:disabled {
   gap: 6px;
 }
 
+.position-head-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.run-meta {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 650;
+  letter-spacing: -0.005em;
+  font-variant-numeric: tabular-nums;
+}
+
 .position-title {
   margin: 0;
   display: flex;
@@ -878,8 +1057,39 @@ button:disabled {
 
 /* The games-won bar is a lighter sibling of the dollar bar: same track, quieter fill. */
 .leadbar--games .leadbar-knob {
-  width: 28px;
-  height: 28px;
+  width: 32px;
+  height: 32px;
+  border-width: 4px;
+}
+
+.leadbar-knob-value {
+  display: block;
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  user-select: none;
+}
+
+.leadbar-knob-value.is-compact {
+  font-size: 8px;
+}
+
+.leadbar--games .leadbar-knob[data-tone="player"] .leadbar-knob-value {
+  color: var(--player-dark);
+}
+
+.leadbar--games .leadbar-knob[data-tone="house"] .leadbar-knob-value {
+  color: var(--house-dark);
+}
+
+.leadbar--fair .leadbar-knob {
+  width: 32px;
+  height: 32px;
   border-width: 4px;
 }
 
@@ -955,6 +1165,9 @@ button:disabled {
   z-index: 2;
   width: 32px;
   height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   border: 5px solid var(--ink);
   border-radius: 50%;
   background: var(--surface);
@@ -1063,7 +1276,8 @@ button:disabled {
 .chart {
   position: relative;
   width: 100%;
-  height: clamp(260px, 29vw, 370px);
+  /* Leave room below the chart for the KPIs so the whole desktop page fits above the dock. */
+  height: clamp(240px, calc(100vh - 640px), 370px);
   min-width: 0;
 }
 
@@ -1159,14 +1373,54 @@ button:disabled {
   fill: var(--player-dark);
 }
 
-/* ---------- Stats ---------- */
+/* ---------- Stats (moved below the chart; collapsible on narrow screens) ---------- */
+
+.metrics {
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+
+.metrics-toggle {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  height: 32px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--label);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.13em;
+  line-height: 1.2;
+  text-align: left;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color 0.16s ease, background 0.16s ease;
+}
+
+.metrics-toggle:hover {
+  background: rgba(19, 35, 29, 0.055);
+  color: var(--ink);
+}
+
+.metrics-caret {
+  flex-shrink: 0;
+  color: var(--muted);
+  transition: transform 0.18s var(--ease);
+}
+
+.metrics-toggle[aria-expanded="true"] .metrics-caret {
+  transform: rotate(180deg);
+}
 
 .stats {
   margin: 0;
-  padding-top: 18px;
   display: grid;
   grid-template-columns: 1fr 1.2fr;
-  border-top: 1px solid var(--line);
 }
 
 .stat {
@@ -1225,7 +1479,7 @@ button:disabled {
 .toast {
   position: fixed;
   left: 50%;
-  bottom: 26px;
+  bottom: calc(118px + env(safe-area-inset-bottom, 0px));
   z-index: 50;
   max-width: calc(100vw - 32px);
   padding: 10px 17px;
@@ -1249,46 +1503,57 @@ button:disabled {
 
 /* ---------- Responsive ---------- */
 
-/* Narrow desktop rail: show just the edge percentage rather than clipping the bet name. */
-@media (min-width: 961px) and (max-width: 1180px) {
-  .select-name {
-    display: none;
+/* Short desktop windows: tighten vertical rhythm so the bars, chart, and KPIs still fit above the dock. */
+@media (min-width: 961px) and (max-height: 820px) {
+  .topbar {
+    padding-top: 12px;
+  }
+
+  .app {
+    padding-top: 10px;
+  }
+
+  .stage {
+    gap: 14px;
+  }
+
+  .position {
+    gap: 10px;
+  }
+
+  .leadbar {
+    gap: 6px;
+  }
+
+  .chart-section {
+    gap: 6px;
+  }
+
+  .chart {
+    height: clamp(190px, calc(100vh - 560px), 320px);
+  }
+
+  .metrics {
+    padding-top: 10px;
   }
 }
 
 @media (max-width: 960px) {
   .app {
-    grid-template-columns: minmax(0, 1fr);
-    row-gap: 22px;
-  }
-
-  .controls {
-    position: static;
-    gap: 18px;
-    padding-right: 0;
-    padding-bottom: 20px;
-    border-right: 0;
-    border-bottom: 1px solid var(--line);
+    padding-top: 18px;
+    padding-bottom: calc(126px + env(safe-area-inset-bottom, 0px));
   }
 
   .stage {
-    gap: 22px;
-    padding-left: 0;
+    gap: 20px;
   }
 
-  /* Heads/Tails, Flip, and Auto-flip share one row so the main actions take far less height. */
-  .manual {
-    gap: 8px;
-  }
-
+  /* Heads/Tails, Flip, and Auto-flip share one row in the dock. */
   .action-row {
-    flex-wrap: nowrap;
     gap: 6px;
   }
 
   .action-row .side-picker {
-    flex: 0 0 auto;
-    grid-template-columns: auto auto;
     gap: 6px;
   }
 
@@ -1320,12 +1585,26 @@ button:disabled {
     height: 42px;
   }
 
-  .progress {
+  #autoLive .progress {
     margin-top: 10px;
   }
 
-  .stats {
-    padding-top: 14px;
+  /* On phones the KPIs tuck behind a closed disclosure so the chart gets the room. */
+  .metrics {
+    padding-top: 10px;
+  }
+
+  .metrics-toggle {
+    display: flex;
+  }
+
+  .metrics .stats {
+    display: none;
+    padding-top: 12px;
+  }
+
+  .metrics .stats.is-open {
+    display: grid;
   }
 
   .stat dt {
@@ -1340,7 +1619,7 @@ button:disabled {
     display: inline-flex;
   }
 
-  /* Single-column layouts get a short chart that can open up on request. */
+  /* Narrow layouts get a short chart that can open up on request. */
   .chart {
     height: clamp(160px, 22vw, 200px);
   }
@@ -1366,33 +1645,27 @@ button:disabled {
   }
 
   .app {
-    padding-top: 16px;
-    padding-bottom: 36px;
-    row-gap: 18px;
+    padding-top: 14px;
+    padding-bottom: calc(120px + env(safe-area-inset-bottom, 0px));
   }
 
-  .controls {
+  .setup-dialog {
+    width: calc(100vw - 20px);
+    margin: auto auto max(10px, env(safe-area-inset-bottom, 0px));
+    border-radius: 22px;
+  }
+
+  .setup-dialog .setup {
     gap: 14px;
-    padding-bottom: 16px;
+    padding: 20px 18px;
   }
 
-  /* The fields and coin buttons label themselves on phones. */
-  .setup > .section-label,
-  .manual > .section-label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    margin: -1px;
-    padding: 0;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-    clip-path: inset(50%);
-    white-space: nowrap;
-    border: 0;
+  .setup-title {
+    font-size: 26px;
   }
 
-  .setup {
-    gap: 0;
+  .setup-actions .btn {
+    flex: 1 1 auto;
   }
 
   .setup-fields {
@@ -1409,10 +1682,6 @@ button:disabled {
 
   .select-name {
     font-size: 10.5px;
-  }
-
-  .manual {
-    gap: 7px;
   }
 
   .side-btn {
@@ -1441,10 +1710,6 @@ button:disabled {
   .manual .btn-xl {
     padding: 0 8px;
     font-size: 15px;
-  }
-
-  #autoLive {
-    padding-top: 14px;
   }
 
   .stage {
@@ -1485,8 +1750,15 @@ button:disabled {
   }
 
   .leadbar--games .leadbar-knob {
-    width: 26px;
-    height: 26px;
+    width: 30px;
+    height: 30px;
+    border-width: 3.5px;
+  }
+
+  .leadbar--fair .leadbar-knob {
+    width: 28px;
+    height: 28px;
+    border-width: 4px;
   }
 
   .stats {
@@ -1545,7 +1817,7 @@ button:disabled {
 }
 
 @media (max-width: 370px) {
-  /* Tiny phones: give the top bar room by turning Start over into an icon. */
+  /* Tighten the vertical rhythm on tiny phones so bars, chart, dock, and collapsed metrics fit. */
   .topbar {
     padding-top: 14px;
     padding-left: 16px;
@@ -1557,11 +1829,12 @@ button:disabled {
     padding-top: 12px;
     padding-left: 16px;
     padding-right: 16px;
+    padding-bottom: calc(118px + env(safe-area-inset-bottom, 0px));
   }
 
-  /* Tighten the vertical rhythm a touch so controls, both bars, KPIs and the chart stay on one screen. */
-  .controls {
-    gap: 12px;
+  .action-dock {
+    padding-left: 16px;
+    padding-right: 16px;
   }
 
   .stage {
@@ -1574,10 +1847,6 @@ button:disabled {
 
   .leadbar {
     gap: 5px;
-  }
-
-  .stats {
-    padding-top: 12px;
   }
 
   .chart-section {
@@ -1596,19 +1865,6 @@ button:disabled {
 
   .brand-name {
     font-size: 19px;
-  }
-
-  .reset-icon {
-    display: block;
-  }
-
-  .reset-label {
-    display: none;
-  }
-
-  .top-action--reset {
-    width: 36px;
-    padding: 0;
   }
 
   .setup-fields {

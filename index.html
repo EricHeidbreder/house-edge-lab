@@ -19,108 +19,29 @@
       <span class="brand-name">House Edge Lab</span>
     </a>
     <div class="top-actions">
-      <button id="resetHeaderBtn" class="top-action top-action--reset" type="button" hidden aria-label="Start over">
-        <svg class="reset-icon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M4.5 9.5h9.3a5.3 5.3 0 0 1 0 10.6H8.4M4.5 9.5l3.7-3.7M4.5 9.5l3.7 3.7"/>
-        </svg>
-        <span class="reset-label">Start over</span>
-      </button>
       <button id="downloadBtn" class="top-action top-action--download" type="button" disabled aria-label="Download CSV">
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M12 3v12m0 0 4.2-4.2M12 15l-4.2-4.2M4.5 20h15"/>
         </svg>
         <span class="download-label">Download CSV</span>
       </button>
+      <button id="settingsBtn" class="top-action top-action--settings" type="button" aria-label="Run settings" title="Run settings">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="3.2"/>
+          <path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.56V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.56 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.56-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.65 8.9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34h.08a1.7 1.7 0 0 0 1-1.56V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v.08a1.7 1.7 0 0 0 1.56 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1Z"/>
+        </svg>
+      </button>
     </div>
   </header>
 
   <main class="app">
-    <section class="controls" aria-label="Simulation controls">
-      <div class="setup" role="group" aria-labelledby="setupLabel">
-        <div class="section-label" id="setupLabel">Setup</div>
-        <div class="setup-fields">
-          <label class="field" id="flipsField">
-            <span class="field-label">Flips</span>
-            <span class="field-control">
-              <input id="flipsInput" type="number" value="100" min="1" max="1000" step="1" inputmode="numeric" autocomplete="off" aria-describedby="setupError">
-            </span>
-          </label>
-          <label class="field field-edge" id="edgeField">
-            <span class="field-label">House edge</span>
-            <span class="field-control select-control">
-              <select id="edgeSelect" aria-label="House edge" aria-describedby="setupError"></select>
-              <span class="select-face" aria-hidden="true">
-                <span class="select-pct" id="edgeDisplayPct">2.70%</span>
-                <span class="select-name" id="edgeDisplayName">Single-Zero</span>
-              </span>
-              <svg class="select-caret" viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M2.5 4.5 6 8l3.5-3.5"/>
-              </svg>
-            </span>
-          </label>
-          <label class="field" id="betField">
-            <span class="field-label" id="betLabel">Starting bet</span>
-            <span class="field-control">
-              <span class="field-affix field-affix--prefix" aria-hidden="true">$</span>
-              <input id="betInput" type="number" value="10" min="1" max="1000" step="1" inputmode="numeric" autocomplete="off" aria-describedby="setupError">
-            </span>
-          </label>
-        </div>
-        <p class="form-error" id="setupError" role="alert"></p>
-      </div>
-
-      <div class="manual">
-        <div class="section-label" id="pickLabel">Your pick</div>
-        <div class="action-row">
-          <div class="side-picker" role="group" aria-labelledby="pickLabel">
-            <button class="side-btn is-selected" type="button" data-pick="heads" aria-pressed="true">
-              <span class="side-glyph" aria-hidden="true">H</span>
-              <span>Heads</span>
-            </button>
-            <button class="side-btn" type="button" data-pick="tails" aria-pressed="false">
-              <span class="side-glyph" aria-hidden="true">T</span>
-              <span>Tails</span>
-            </button>
-          </div>
-          <button id="flipBtn" class="btn btn-primary btn-xl" type="button">Flip</button>
-          <div class="auto-menu-wrap" id="autoMenuWrap">
-            <button id="autoBtn" class="btn btn-auto-trigger" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="autoMenu" aria-label="Auto-flip">
-              <span class="auto-label-long">Auto-flip</span><span class="auto-label-short" aria-hidden="true">Auto</span>
-              <svg class="auto-caret" viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M2.5 4.5 6 8l3.5-3.5"/>
-              </svg>
-            </button>
-            <div class="auto-menu" id="autoMenu" role="menu" aria-label="Auto-flip strategy" hidden>
-              <div class="auto-menu-title" aria-hidden="true">Auto-flip strategy</div>
-              <button class="auto-option" type="button" role="menuitemradio" aria-checked="false" data-strategy="all-heads" tabindex="-1">All Heads</button>
-              <button class="auto-option" type="button" role="menuitemradio" aria-checked="false" data-strategy="all-tails" tabindex="-1">All Tails</button>
-              <button class="auto-option" type="button" role="menuitemradio" aria-checked="true" data-strategy="random" tabindex="0">Random</button>
-              <button class="auto-option" type="button" role="menuitemradio" aria-checked="false" data-strategy="same-as-previous" tabindex="-1">Same as Previous</button>
-              <button class="auto-option" type="button" role="menuitemradio" aria-checked="false" data-strategy="opposite-of-previous" tabindex="-1">Opposite of Previous</button>
-            </div>
-          </div>
-          <button id="newRunPrimaryBtn" class="btn btn-primary btn-xl" type="button" hidden>New run</button>
-        </div>
-        <p class="ticker" id="ticker" role="status" aria-live="polite" aria-atomic="true"></p>
-      </div>
-
-      <div id="autoLive" hidden>
-        <div class="auto-live-head">
-          <span class="section-label" id="autoLiveLabel">Auto-flip</span>
-          <span class="auto-count" id="autoCount">0 / 100</span>
-        </div>
-        <div class="auto-live-actions">
-          <button id="pauseBtn" class="btn btn-auto btn-auto--strong" type="button">Pause</button>
-          <button id="finishBtn" class="btn btn-auto" type="button">Auto-finish</button>
-        </div>
-        <div class="progress" aria-hidden="true"><span id="progressBar"></span></div>
-      </div>
-    </section>
-
     <section class="stage" id="stage" aria-label="Simulation results">
       <div class="position">
         <div class="position-head">
-          <div class="section-label">Right now</div>
+          <div class="position-head-top">
+            <div class="section-label">Right now</div>
+            <div class="run-meta" id="runMeta"></div>
+          </div>
           <h1 class="position-title" id="positionTitle">
             <span id="leaderName">All square</span><span class="position-amount" id="leaderAmount"></span>
           </h1>
@@ -157,22 +78,27 @@
               <div class="leadbar-zone leadbar-zone--player"></div>
               <div class="leadbar-fill" id="gamesFill"></div>
               <div class="leadbar-zero" aria-hidden="true"></div>
-              <div class="leadbar-knob" id="gamesKnob"></div>
+              <div class="leadbar-knob" id="gamesKnob"><span class="leadbar-knob-value" id="gamesKnobValue">0</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="leadbar leadbar--fair" id="fairBar">
+          <div class="leadbar-values">
+            <span class="leadbar-side leadbar-side--house" id="fairHouse">House $0.00</span>
+            <span class="leadbar-caption">Fair win rate</span>
+            <span class="leadbar-side leadbar-side--player" id="fairPlayer">You $0.00</span>
+          </div>
+          <div class="leadbar-track-wrap">
+            <div class="leadbar-track" id="fairTrack" role="img" aria-label="Fair win rate bar">
+              <div class="leadbar-zone leadbar-zone--house"></div>
+              <div class="leadbar-zone leadbar-zone--player"></div>
+              <div class="leadbar-fill" id="fairFill"></div>
+              <div class="leadbar-zero" aria-hidden="true"></div>
+              <div class="leadbar-knob" id="fairKnob"></div>
             </div>
           </div>
         </div>
       </div>
-
-      <dl class="stats" aria-label="Run totals">
-        <div class="stat">
-          <dt>Total staked</dt>
-          <dd id="statStaked">$0</dd>
-        </div>
-        <div class="stat">
-          <dt>Expected house profit</dt>
-          <dd id="statExpected">$0.00</dd>
-        </div>
-      </dl>
 
       <div class="chart-section" id="chartSection">
         <div class="chart-head">
@@ -187,8 +113,132 @@
         </div>
         <div class="chart" id="chart" role="img" aria-label="Net profit chart. No flips yet."></div>
       </div>
+
+      <div class="metrics" id="metrics">
+        <button class="metrics-toggle" id="metricsToggle" type="button" aria-expanded="false" aria-controls="metricsPanel">
+          <span>Additional Metrics</span>
+          <svg class="metrics-caret" viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M2.5 4.5 6 8l3.5-3.5"/>
+          </svg>
+        </button>
+        <dl class="stats" id="metricsPanel" aria-label="Run totals">
+          <div class="stat">
+            <dt>Total staked</dt>
+            <dd id="statStaked">$0</dd>
+          </div>
+          <div class="stat">
+            <dt>Expected house profit</dt>
+            <dd id="statExpected">$0.00</dd>
+          </div>
+        </dl>
+      </div>
     </section>
   </main>
+
+  <div class="action-dock" id="actionDock">
+    <div class="action-dock-inner">
+      <p class="ticker" id="ticker" role="status" aria-live="polite" aria-atomic="true"></p>
+
+      <div class="manual" id="manualControls">
+        <span class="section-label sr-only" id="pickLabel">Your pick</span>
+        <div class="action-row">
+          <div class="side-picker" role="group" aria-labelledby="pickLabel">
+            <button class="side-btn is-selected" type="button" data-pick="heads" aria-pressed="true">
+              <span class="side-glyph" aria-hidden="true">H</span>
+              <span>Heads</span>
+            </button>
+            <button class="side-btn" type="button" data-pick="tails" aria-pressed="false">
+              <span class="side-glyph" aria-hidden="true">T</span>
+              <span>Tails</span>
+            </button>
+          </div>
+          <button id="flipBtn" class="btn btn-primary btn-xl" type="button">Flip</button>
+          <div class="auto-menu-wrap" id="autoMenuWrap">
+            <button id="autoBtn" class="btn btn-auto-trigger" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="autoMenu" aria-label="Auto-flip">
+              <span class="auto-label-long">Auto-flip</span><span class="auto-label-short" aria-hidden="true">Auto</span>
+              <svg class="auto-caret" viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M2.5 4.5 6 8l3.5-3.5"/>
+              </svg>
+            </button>
+            <div class="auto-menu" id="autoMenu" role="menu" aria-label="Auto-flip strategy" hidden>
+              <div class="auto-menu-title" aria-hidden="true">Auto-flip strategy</div>
+              <button class="auto-option" type="button" role="menuitemradio" aria-checked="false" data-strategy="all-heads" tabindex="-1">All Heads</button>
+              <button class="auto-option" type="button" role="menuitemradio" aria-checked="false" data-strategy="all-tails" tabindex="-1">All Tails</button>
+              <button class="auto-option" type="button" role="menuitemradio" aria-checked="true" data-strategy="random" tabindex="0">Random</button>
+              <button class="auto-option" type="button" role="menuitemradio" aria-checked="false" data-strategy="same-as-previous" tabindex="-1">Same as Previous</button>
+              <button class="auto-option" type="button" role="menuitemradio" aria-checked="false" data-strategy="opposite-of-previous" tabindex="-1">Opposite of Previous</button>
+            </div>
+          </div>
+          <button id="newRunPrimaryBtn" class="btn btn-primary btn-xl" type="button" hidden>New run</button>
+        </div>
+      </div>
+
+      <div id="autoLive" hidden>
+        <div class="auto-live-head">
+          <span class="section-label" id="autoLiveLabel">Auto-flip</span>
+          <span class="auto-count" id="autoCount">0 / 100</span>
+        </div>
+        <div class="auto-live-actions">
+          <button id="pauseBtn" class="btn btn-auto btn-auto--strong" type="button">Pause</button>
+          <button id="finishBtn" class="btn btn-auto" type="button">Auto-finish</button>
+        </div>
+        <div class="progress" aria-hidden="true"><span id="progressBar"></span></div>
+      </div>
+    </div>
+  </div>
+
+  <dialog class="setup-dialog" id="setupDialog" aria-labelledby="setupTitle">
+    <form class="setup" id="setupForm" novalidate>
+      <div class="setup-head">
+        <div class="setup-heading">
+          <div class="section-label">Run setup</div>
+          <h2 class="setup-title" id="setupTitle" tabindex="-1">Set up your run</h2>
+        </div>
+        <button id="setupCloseBtn" class="setup-close" type="button" aria-label="Close setup">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M6 6l12 12M18 6 6 18"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="setup-fields">
+        <label class="field" id="flipsField">
+          <span class="field-label">Flips</span>
+          <span class="field-control">
+            <input id="flipsInput" type="number" value="100" min="1" max="1000" step="1" inputmode="numeric" autocomplete="off" aria-describedby="setupError">
+          </span>
+        </label>
+        <label class="field field-edge" id="edgeField">
+          <span class="field-label">House edge</span>
+          <span class="field-control select-control">
+            <select id="edgeSelect" aria-label="House edge" aria-describedby="setupError"></select>
+            <span class="select-face" aria-hidden="true">
+              <span class="select-pct" id="edgeDisplayPct">2.70%</span>
+              <span class="select-name" id="edgeDisplayName">Single-Zero</span>
+            </span>
+            <svg class="select-caret" viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M2.5 4.5 6 8l3.5-3.5"/>
+            </svg>
+          </span>
+        </label>
+        <label class="field" id="betField">
+          <span class="field-label" id="betLabel">Starting bet</span>
+          <span class="field-control">
+            <span class="field-affix field-affix--prefix" aria-hidden="true">$</span>
+            <input id="betInput" type="number" value="10" min="1" max="1000" step="1" inputmode="numeric" autocomplete="off" aria-describedby="setupError">
+          </span>
+        </label>
+      </div>
+      <p class="form-error" id="setupError" role="alert"></p>
+      <p class="setup-note" id="setupNote" hidden></p>
+
+      <div class="setup-actions">
+        <button id="setupStartOverBtn" class="btn btn-primary" type="button" hidden>Start over</button>
+        <button id="setupCancelBtn" class="btn btn-secondary" type="button">Cancel</button>
+        <button id="setupSubmitBtn" class="btn btn-primary" type="submit">Enter sim</button>
+      </div>
+    </form>
+  </dialog>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </body>

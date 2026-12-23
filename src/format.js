@@ -34,7 +34,15 @@ export function wholeMoney(value) {
   return `${sign}$${group(Math.abs(safe), 0)}`;
 }
 
-/** Compact signed dollar tick for chart axes, e.g. +$100, −$50, $0. */
+/** Compact signed tick for chart axes, e.g. +$100, −$50, $0. */
 export function axisMoney(value) {
   return signedMoney(value, 0);
+}
+
+/** Signed whole number with an explicit + or −, zero stays unsigned, e.g. +3, −6, 0. */
+export function signedWhole(value) {
+  const safe = Number.isFinite(value) ? Math.round(value) : 0;
+  if (safe > 0) return `+${group(safe, 0)}`;
+  if (safe < 0) return `${MINUS}${group(Math.abs(safe), 0)}`;
+  return "0";
 }

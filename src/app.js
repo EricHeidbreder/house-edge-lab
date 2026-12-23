@@ -9,11 +9,11 @@ import {
   summarize,
 } from "./simulator.js";
 import { csvForRun } from "./csv.js";
-import { computeRange } from "./scale.js";
+import { computeRange, fairNetProfit } from "./scale.js";
 import { signedMoney, money, wholeMoney } from "./format.js";
 import { createRng } from "./rng.js";
 import { createChart } from "./chart.js";
-import { createLeadBar, createGamesBar } from "./leadbar.js";
+import { createLeadBar, createGamesBar, createFairBar } from "./leadbar.js";
 
 const MANUAL_REVEAL_MS = 320;
 const AUTO_REVEAL_MS = 90;
@@ -52,15 +52,28 @@ const els = {
   finishBtn: $("finishBtn"),
   progressBar: $("progressBar"),
 
-  resetHeaderBtn: $("resetHeaderBtn"),
+  settingsBtn: $("settingsBtn"),
   downloadBtn: $("downloadBtn"),
 
+  runMeta: $("runMeta"),
+  manualControls: $("manualControls"),
   chartHost: $("chart"),
   chartSection: $("chartSection"),
   chartToggleBtn: $("chartToggleBtn"),
   position: document.querySelector(".position"),
   statStaked: $("statStaked"),
   statExpected: $("statExpected"),
+  metricsToggle: $("metricsToggle"),
+  metricsPanel: $("metricsPanel"),
+
+  setupDialog: $("setupDialog"),
+  setupForm: $("setupForm"),
+  setupTitle: $("setupTitle"),
+  setupNote: $("setupNote"),
+  setupCloseBtn: $("setupCloseBtn"),
+  setupCancelBtn: $("setupCancelBtn"),
+  setupSubmitBtn: $("setupSubmitBtn"),
+  setupStartOverBtn: $("setupStartOverBtn"),
 
   toast: $("toast"),
 };
@@ -103,10 +116,19 @@ function paintEdgeFace() {
 buildEdgeOptions();
 paintEdgeFace();
 
+/** Last confirmed setup values, restored if the setup dialog is dismissed with edits. */
+const applied = {
+  flips: els.flipsInput.value,
+  edgeId: els.edgeSelect.value,
+  bet: els.betInput.value,
+};
+let setupConfirmed = false;
+
 const rng = createRng();
 const chart = createChart(els.chartHost);
 const leadbar = createLeadBar(els.position);
 const gamesbar = createGamesBar();
+const fairbar = createFairBar();
 
 const state = {
   run: null,
@@ -178,6 +200,87 @@ function validateSetup() {
   const { ok, errors } = validateConfig(config);
   paintErrors(errors);
   return ok ? config : null;
+}
+
+/* ------------------------------------------------------------------ */
+/* Setup dialog                                                        */
+/* ------------------------------------------------------------------ */
+
+function saveAppliedInputs() {
+  applied.flips = els.flipsInput.value;
+  applied.edgeId = els.edgeSelect.value;
+  applied.bet = els.betInput.value;
+}
+
+function restoreAppliedInputs() {
+  els.flipsInput.value = applied.flips;
+  els.edgeSelect.value = applied.edgeId;
+  els.betInput.value = applied.bet;
+  paintEdgeFace();
+}
+
+/** Lock the fields during a run; allow edits only while the sim is ready. */
+function paintSetupDialog() {
+  const phase = state.phase;
+  const editable = phase === "ready";
+  els.setupNote.hidden = editable;
+  if (!editable) {
+    els.setupNote.textContent =
+      phase === "complete"
+        ? "This run is complete. Start over to change settings and begin a fresh run."
+        : "Settings are locked while a run is in progress. Start over to change them.";
+  }
+  els.setupTitle.textContent = editable ? "Set up your run" : "Run settings";
+  els.setupSubmitBtn.hidden = !editable;
+  els.setupStartOverBtn.hidden = editable;
+  els.setupCancelBtn.textContent = editable ? "Cancel" : "Close";
+  els.flipsInput.disabled = !editable;
+  els.edgeSelect.disabled = !editable;
+  els.betInput.disabled = !editable;
+}
+
+function openSetupDialog() {
+  paintSetupDialog();
+  if (!els.setupDialog.open) {
+    els.setupDialog.showModal();
+    // Land on the heading so opening doesn't immediately pop a phone keyboard or hit Close.
+    els.setupTitle.focus({ preventScroll: true });
+  }
+}
+
+function submitSetup(event) {
+  event.preventDefault();
+  if (state.phase !== "ready") return;
+  const config = validateSetup();
+  if (!config) {
+    const invalid = els.setupForm.querySelector(".is-invalid input, .is-invalid select");
+    invalid?.focus({ preventScroll: true });
+    return;
+  }
+  saveAppliedInputs();
+  setupConfirmed = true;
+  els.setupDialog.close();
+  els.flipBtn.focus({ preventScroll: true });
+}
+
+/** Dismissing without confirming restores the last applied values so Flip stays valid. */
+function onSetupDialogClose() {
+  if (setupConfirmed) {
+    setupConfirmed = false;
+    return;
+  }
+  if (state.phase === "ready") {
+    restoreAppliedInputs();
+    clearErrors();
+    render();
+  }
+}
+
+function startOverFromSetup() {
+  newRun();
+  clearErrors();
+  paintSetupDialog();
+  els.flipsInput.focus({ preventScroll: true });
 }
 
 /* ------------------------------------------------------------------ */
@@ -270,6 +373,8 @@ function render({ revealMs = 0 } = {}) {
     if (magnitude > maxAbsProfit) maxAbsProfit = magnitude;
   }
   const { range, step } = computeRange(maxAbsProfit, rangeFloorBet);
+  const fairProfit = fairNetProfit(summary.playerWins, summary.playerLosses, rangeFloorBet);
+  const fairRange = computeRange(Math.abs(fairProfit), rangeFloorBet).range;
 
   const playerNet = last ? last.playerNetProfit : 0;
   const houseNet = last ? last.houseNetProfit : 0;
@@ -296,10 +401,30 @@ function render({ revealMs = 0 } = {}) {
     houseWins: summary.playerLosses,
   });
 
+  fairbar.update({
+    fairNetProfit: fairProfit,
+    range: fairRange,
+  });
+
   els.statStaked.textContent = wholeMoney(summary.totalStaked);
   els.statExpected.textContent = signedMoney(summary.expectedHouseProfit);
+  paintRunMeta();
 
   renderControls(summary, totalFlips);
+}
+
+/** Compact reminder of the active (or previewed) setup settings. */
+function paintRunMeta() {
+  const preset = HOUSE_EDGE_BY_ID.get(els.edgeSelect.value) ?? HOUSE_EDGES[0];
+  const run = state.run;
+  const flips = run ? run.config.flips : previewFlips();
+  const edgePct = run ? run.config.edgePct : preset.edgePct;
+  const bet = run ? run.config.startingBet : previewBet();
+  const runPreset = run ? HOUSE_EDGES.find((entry) => entry.name === run.config.edgeBet) : null;
+  const short = runPreset?.short ?? (run ? run.config.edgeBet || preset.short : preset.short);
+  const name = runPreset?.name ?? preset.name;
+  els.runMeta.textContent = `${flips} flips · ${edgePct.toFixed(2)}% ${short} · $${bet} bet`;
+  els.runMeta.title = `${flips} flips · ${name} (${edgePct.toFixed(2)}%) · $${bet} starting bet`;
 }
 
 function renderControls(summary, totalFlips) {
@@ -328,6 +453,7 @@ function renderControls(summary, totalFlips) {
   // Auto-flip can only be started while picking or flipping manually; once it runs, the live controls take over.
   if (!canPick) closeAutoMenu();
   els.autoMenuWrap.hidden = !canPick;
+  els.manualControls.hidden = auto || paused;
   els.autoLive.hidden = !(auto || paused);
 
   els.pauseBtn.textContent = paused ? "Resume" : "Pause";
@@ -338,7 +464,7 @@ function renderControls(summary, totalFlips) {
     : `Auto-flip · ${strategyLabel(state.autoStrategy)}`;
 
   els.downloadBtn.disabled = summary.flipsDone === 0;
-  els.resetHeaderBtn.hidden = !state.run || complete;
+  if (els.setupDialog.open) paintSetupDialog();
 }
 
 /** Phones start with a short chart; this opens it up for a closer look. */
@@ -573,8 +699,13 @@ function newRun() {
   closeAutoMenu();
   setChartExpanded(false);
   render();
+}
 
-  els.flipsInput.focus({ preventScroll: true });
+/** From a completed run, clear it first so the setup dialog can collect fresh settings. */
+function newRunFromDock() {
+  if (state.phase !== "complete") return;
+  newRun();
+  openSetupDialog();
 }
 
 /* ------------------------------------------------------------------ */
@@ -650,11 +781,23 @@ els.pauseBtn.addEventListener("click", () => {
   else if (state.phase === "paused") resumeAuto();
 });
 els.finishBtn.addEventListener("click", autoFinish);
-els.newRunBtn.addEventListener("click", newRun);
-els.resetHeaderBtn.addEventListener("click", newRun);
+els.newRunBtn.addEventListener("click", newRunFromDock);
+els.settingsBtn.addEventListener("click", openSetupDialog);
 els.downloadBtn.addEventListener("click", downloadCsv);
+
+els.setupForm.addEventListener("submit", submitSetup);
+els.setupDialog.addEventListener("close", onSetupDialogClose);
+els.setupCancelBtn.addEventListener("click", () => els.setupDialog.close());
+els.setupCloseBtn.addEventListener("click", () => els.setupDialog.close());
+els.setupStartOverBtn.addEventListener("click", startOverFromSetup);
 els.chartToggleBtn.addEventListener("click", () => {
   setChartExpanded(!els.chartSection.classList.contains("is-expanded"));
+});
+
+els.metricsToggle.addEventListener("click", () => {
+  const expanded = els.metricsToggle.getAttribute("aria-expanded") === "true";
+  els.metricsToggle.setAttribute("aria-expanded", String(!expanded));
+  els.metricsPanel.classList.toggle("is-open", !expanded);
 });
 
 els.flipsInput.addEventListener("input", onSetupInput);
@@ -666,3 +809,4 @@ els.betInput.addEventListener("change", onBetCommit);
 chart.update({});
 paintPick();
 render();
+openSetupDialog();

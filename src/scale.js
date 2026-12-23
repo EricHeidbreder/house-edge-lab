@@ -61,3 +61,17 @@ export function winFraction(playerWins, houseWins) {
   const raw = 0.5 + (playerWins - houseWins) / (2 * total);
   return Math.min(1, Math.max(0, raw));
 }
+
+/** Signed win differential: positive when the player won more flips than the house. */
+export function netWins(playerWins, houseWins) {
+  return (playerWins || 0) - (houseWins || 0);
+}
+
+/**
+ * What the player would have netted if wins paid the full 2× stake (no house edge):
+ * each net win is worth one starting bet. Settled to whole cents.
+ */
+export function fairNetProfit(playerWins, houseWins, startingBet) {
+  const bet = Number.isFinite(startingBet) ? startingBet : 0;
+  return Math.round(netWins(playerWins, houseWins) * bet * 100) / 100;
+}

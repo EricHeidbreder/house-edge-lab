@@ -1,5 +1,5 @@
-import { axisMoney, signedMoney } from "./format.js";
-import { leadFraction, winFraction } from "./scale.js";
+import { axisMoney, signedMoney, signedWhole } from "./format.js";
+import { leadFraction, netWins, winFraction } from "./scale.js";
 
 /**
  * Paint the filled side and the knob for a center-anchored tug-of-war bar.
@@ -91,6 +91,7 @@ export function createGamesBar() {
   const track = document.getElementById("gamesTrack");
   const fill = document.getElementById("gamesFill");
   const knob = document.getElementById("gamesKnob");
+  const knobValue = document.getElementById("gamesKnobValue");
 
   track.setAttribute("role", "img");
 
@@ -102,12 +103,59 @@ export function createGamesBar() {
     const side = fraction > 0.5 ? "player" : fraction < 0.5 ? "house" : "tie";
     paintBar({ fill, knob, fraction, side });
 
+    const margin = netWins(playerWins, houseWins);
+    const text = signedWhole(margin);
+    knob.dataset.tone = margin > 0 ? "player" : margin < 0 ? "house" : "tie";
+    knobValue.textContent = text;
+    knobValue.classList.toggle("is-compact", text.length >= 4);
+
     const total = playerWins + houseWins;
+    const standing =
+      margin > 0
+        ? `you lead by ${margin} win${margin === 1 ? "" : "s"}`
+        : margin < 0
+          ? `house leads by ${Math.abs(margin)} win${Math.abs(margin) === 1 ? "" : "s"}`
+          : "wins are level";
     track.setAttribute(
       "aria-label",
       total === 0
         ? "Games won bar: no flips yet."
-        : `Games won bar: you won ${playerWins} of ${total}, house won ${houseWins}.`,
+        : `Games won bar: you won ${playerWins} of ${total}, house won ${houseWins}; ${standing}.`,
+    );
+  }
+
+  return { update };
+}
+
+/**
+ * Hypothetical dollar bar: net profit if every win paid the full 2× stake (no house edge).
+ * Centered on $0 and symmetric around its own dollar range, mirroring the real dollar bar.
+ */
+export function createFairBar() {
+  const houseLabel = document.getElementById("fairHouse");
+  const playerLabel = document.getElementById("fairPlayer");
+  const track = document.getElementById("fairTrack");
+  const fill = document.getElementById("fairFill");
+  const knob = document.getElementById("fairKnob");
+
+  track.setAttribute("role", "img");
+
+  function update({ fairNetProfit, range }) {
+    houseLabel.textContent = `House ${signedMoney(-fairNetProfit)}`;
+    playerLabel.textContent = `You ${signedMoney(fairNetProfit)}`;
+
+    paintBar({
+      fill,
+      knob,
+      fraction: leadFraction(fairNetProfit, range),
+      side: fairNetProfit > 0 ? "player" : fairNetProfit < 0 ? "house" : "tie",
+    });
+
+    track.setAttribute(
+      "aria-label",
+      fairNetProfit === 0
+        ? `Fair win rate bar: without the house edge you would break even. Scale ${axisMoney(-range)} to ${axisMoney(range)}.`
+        : `Fair win rate bar: without the house edge you would ${fairNetProfit > 0 ? "win" : "lose"} ${signedMoney(Math.abs(fairNetProfit))}. Scale ${axisMoney(-range)} to ${axisMoney(range)}.`,
     );
   }
 
