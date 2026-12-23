@@ -21,10 +21,12 @@ Any equivalent works (`python -m http.server`, `npx serve`, GitHub Pages, …). 
 
 1. Set **Flips** (1–1,000), **House edge** (0–50% in 0.5-point steps), and **Starting bet** (whole dollars, $1–$1,000). The defaults are 100, 5%, and $10.
 2. Pick **Heads** or **Tails** and press **Flip**. Your pick stays selected for the next flip.
-3. Or choose an **Auto-flip** strategy and press **Auto-flip**:
+3. Or press **Auto-flip** to open its strategy menu and pick one — auto-flipping starts right away with that strategy:
    - **All Heads**, **All Tails**, **Random**
    - **Same as Previous**, **Opposite of Previous** — these look at the previous pick, including earlier manual picks. With no previous pick, Same starts on Heads and Opposite starts on Tails.
-4. While auto-flipping you can **Pause**, change the bet, then **Resume** (the new stake applies to later flips). **Auto-finish** resolves everything left immediately. Auto also stops by itself when the run ends.
+
+   The menu remembers the last strategy you used (shown with a check), so starting another auto run is just **Auto-flip → that strategy**. Esc, Tab, or tapping elsewhere closes the menu without starting; arrow keys, Home/End, and Enter work inside it.
+4. While auto-flipping you can **Pause**, change the bet, then **Resume** (the new stake applies to later flips). **Auto-finish** resolves everything left immediately. Auto also stops by itself when the run ends. The Auto-flip button hides while an auto run is live or paused and returns with the next run.
 5. A finished run locks. **New run** clears the history, keeps the flip count, edge, and starting bet, resets the current bet to the starting bet, and unlocks the fields.
 
 Flips and the edge lock on the first flip (manual or auto). The bet stays editable between manual flips and while auto is paused — it shows as **Starting bet** until the run begins, then as **Bet per flip**.
@@ -36,9 +38,9 @@ Flips and the edge lock on the first flip (manual or auto). The bet stays editab
 - **Net profit** — player (teal) and house (red) cumulative profit against flip number, with a label on each endpoint. The two lines mirror each other because every dollar one side wins the other loses. On narrow screens the chart sits below the totals at a compact height with fewer y-axis labels; **Larger chart** in its header opens it up (and resets on New run).
 - **Download CSV** — available after the first flip, mid-run included. One row per resolved flip; Auto-finish writes each remaining flip individually.
 
-On tablets and phones the layout collapses to one column: Heads/Tails and Flip share a single row, the totals sit directly under the lead bar as a compact 2×2 grid, and the short chart follows — so the flip controls and the running totals stay on screen together. On the smallest phones **Start over** becomes an icon-only button (still labelled for screen readers).
+On desktop the left rail holds Heads/Tails on one row and Flip + Auto-flip side by side on the next. On tablets and phones the layout collapses to one column: Heads/Tails, Flip, and Auto-flip share a single row (the auto button shortens to **Auto** on the smallest screens), the totals sit directly under the lead bar as a compact 2×2 grid, and the short chart follows — so the controls and the running totals stay on screen together. On the smallest phones **Start over** becomes an icon-only button (still labelled for screen readers).
 
-Keyboard: every control is a normal focusable button, input, or select; the skip link jumps straight to the results.
+Keyboard: every control is a normal focusable button, input, or select; the skip link jumps straight to the results. The Auto-flip menu behaves like a menu of radio options, returns focus to its button on Esc, and hands focus to **Pause** once a run starts.
 
 ## The math
 
@@ -106,6 +108,7 @@ node scripts/generate-sample-csv.mjs [options]
 ```text
 index.html                      Page shell and controls
 styles.css                      Design system and responsive layout
+.nojekyll                       Tells GitHub Pages to serve files untouched
 src/
   simulator.js                  Pure run logic: validation, payouts, strategies, totals
   csv.js                        CSV serializer (shared by the page and the Node generator)
@@ -134,11 +137,13 @@ Uses Node's built-in test runner (Node 20+; no install step). Coverage includes 
 
 ## Deploy to GitHub Pages
 
-1. Push this repository to GitHub.
-2. In **Settings → Pages**, choose **Deploy from a branch**, pick your default branch and the `/ (root)` folder, then save.
+The repo is ready to publish as-is:
+
+1. Push the repository to GitHub (the default branch is `main`).
+2. In **Settings → Pages**, choose **Deploy from a branch**, pick `main` and the `/ (root)` folder, then save — or from the command line: `gh api -X POST repos/<owner>/<repo>/pages -f "source[branch]=main" -f "source[path]=/"`.
 3. Open `https://<user>.github.io/<repo>/`.
 
-All asset paths are relative, there is no build step, and the `.superpowers/` notes folder and tests are ignored by the page. To use a custom domain, add it under Pages settings as usual.
+All asset paths are relative (`./styles.css`, `./src/app.js`), so the page works from a project subpath. There is no build step and no server-side code; `.nojekyll` turns off Jekyll processing so the files are served exactly as committed, and `.superpowers/` notes and tests are ignored by the page. To route it to a custom domain later, add the domain under **Settings → Pages → Custom domain** (this writes a `CNAME` file), then point a `CNAME` DNS record for the subdomain — or the apex `A`/`AAAA` records — at GitHub Pages and enable **Enforce HTTPS** once the certificate is issued. Links inside the app are all relative, so no code changes are needed for the domain move.
 
 ## Notes
 

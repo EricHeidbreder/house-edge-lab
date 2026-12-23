@@ -65,47 +65,49 @@
 
       <div class="manual">
         <div class="section-label" id="pickLabel">Your pick</div>
-        <div class="side-picker" role="group" aria-labelledby="pickLabel">
-          <button class="side-btn is-selected" type="button" data-pick="heads" aria-pressed="true">
-            <span class="side-glyph" aria-hidden="true">H</span>
-            <span>Heads</span>
-          </button>
-          <button class="side-btn" type="button" data-pick="tails" aria-pressed="false">
-            <span class="side-glyph" aria-hidden="true">T</span>
-            <span>Tails</span>
-          </button>
+        <div class="action-row">
+          <div class="side-picker" role="group" aria-labelledby="pickLabel">
+            <button class="side-btn is-selected" type="button" data-pick="heads" aria-pressed="true">
+              <span class="side-glyph" aria-hidden="true">H</span>
+              <span>Heads</span>
+            </button>
+            <button class="side-btn" type="button" data-pick="tails" aria-pressed="false">
+              <span class="side-glyph" aria-hidden="true">T</span>
+              <span>Tails</span>
+            </button>
+          </div>
+          <button id="flipBtn" class="btn btn-primary btn-xl" type="button">Flip</button>
+          <div class="auto-menu-wrap" id="autoMenuWrap">
+            <button id="autoBtn" class="btn btn-auto-trigger" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="autoMenu" aria-label="Auto-flip">
+              <span class="auto-label-long">Auto-flip</span><span class="auto-label-short" aria-hidden="true">Auto</span>
+              <svg class="auto-caret" viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M2.5 4.5 6 8l3.5-3.5"/>
+              </svg>
+            </button>
+            <div class="auto-menu" id="autoMenu" role="menu" aria-label="Auto-flip strategy" hidden>
+              <div class="auto-menu-title" aria-hidden="true">Auto-flip strategy</div>
+              <button class="auto-option" type="button" role="menuitemradio" aria-checked="false" data-strategy="all-heads" tabindex="-1">All Heads</button>
+              <button class="auto-option" type="button" role="menuitemradio" aria-checked="false" data-strategy="all-tails" tabindex="-1">All Tails</button>
+              <button class="auto-option" type="button" role="menuitemradio" aria-checked="true" data-strategy="random" tabindex="0">Random</button>
+              <button class="auto-option" type="button" role="menuitemradio" aria-checked="false" data-strategy="same-as-previous" tabindex="-1">Same as Previous</button>
+              <button class="auto-option" type="button" role="menuitemradio" aria-checked="false" data-strategy="opposite-of-previous" tabindex="-1">Opposite of Previous</button>
+            </div>
+          </div>
+          <button id="newRunPrimaryBtn" class="btn btn-primary btn-xl" type="button" hidden>New run</button>
         </div>
-        <button id="flipBtn" class="btn btn-primary btn-xl" type="button">Flip</button>
-        <button id="newRunPrimaryBtn" class="btn btn-primary btn-xl" type="button" hidden>New run</button>
         <p class="ticker" id="ticker" role="status" aria-live="polite" aria-atomic="true"></p>
       </div>
 
-      <div class="auto" id="autoSection">
-        <div id="autoStart">
-          <label class="section-label" for="strategy">Auto-flip</label>
-          <div class="select-wrap">
-            <select id="strategy">
-              <option value="all-heads">All Heads</option>
-              <option value="all-tails">All Tails</option>
-              <option value="random" selected>Random</option>
-              <option value="same-as-previous">Same as Previous</option>
-              <option value="opposite-of-previous">Opposite of Previous</option>
-            </select>
-          </div>
-          <button id="autoBtn" class="btn btn-auto" type="button">Auto-flip</button>
+      <div id="autoLive" hidden>
+        <div class="auto-live-head">
+          <span class="section-label" id="autoLiveLabel">Auto-flip</span>
+          <span class="auto-count" id="autoCount">0 / 100</span>
         </div>
-
-        <div id="autoLive" hidden>
-          <div class="auto-live-head">
-            <span class="section-label" id="autoLiveLabel">Auto-flip</span>
-            <span class="auto-count" id="autoCount">0 / 100</span>
-          </div>
-          <div class="auto-live-actions">
-            <button id="pauseBtn" class="btn btn-auto btn-auto--strong" type="button">Pause</button>
-            <button id="finishBtn" class="btn btn-auto" type="button">Auto-finish</button>
-          </div>
-          <div class="progress" aria-hidden="true"><span id="progressBar"></span></div>
+        <div class="auto-live-actions">
+          <button id="pauseBtn" class="btn btn-auto btn-auto--strong" type="button">Pause</button>
+          <button id="finishBtn" class="btn btn-auto" type="button">Auto-finish</button>
         </div>
+        <div class="progress" aria-hidden="true"><span id="progressBar"></span></div>
       </div>
     </section>
 

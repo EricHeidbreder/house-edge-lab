@@ -39,13 +39,13 @@ const els = {
   newRunBtn: $("newRunPrimaryBtn"),
   ticker: $("ticker"),
 
-  autoSection: $("autoSection"),
-  autoStart: $("autoStart"),
+  autoMenuWrap: $("autoMenuWrap"),
+  autoMenu: $("autoMenu"),
+  autoBtn: $("autoBtn"),
+  autoOptions: Array.from(document.querySelectorAll(".auto-option")),
   autoLive: $("autoLive"),
   autoLiveLabel: $("autoLiveLabel"),
   autoCount: $("autoCount"),
-  strategySelect: $("strategy"),
-  autoBtn: $("autoBtn"),
   pauseBtn: $("pauseBtn"),
   finishBtn: $("finishBtn"),
   progressBar: $("progressBar"),
@@ -322,11 +322,10 @@ function renderControls(summary, totalFlips) {
   els.flipBtn.disabled = !canPick;
   els.newRunBtn.hidden = !complete;
 
-  els.autoSection.hidden = complete;
-  els.autoStart.hidden = auto || paused;
+  // Auto-flip can only be started while picking or flipping manually; once it runs, the live controls take over.
+  if (!canPick) closeAutoMenu();
+  els.autoMenuWrap.hidden = !canPick;
   els.autoLive.hidden = !(auto || paused);
-  els.strategySelect.disabled = !canPick;
-  els.autoBtn.disabled = !canPick;
 
   els.pauseBtn.textContent = paused ? "Resume" : "Pause";
   els.autoCount.textContent = `${summary.flipsDone} / ${totalFlips}`;
@@ -435,15 +434,84 @@ function stepAuto() {
   render({ revealMs: reduceMotion.matches ? 0 : AUTO_REVEAL_MS });
 }
 
-function startAuto() {
+/* ------------------------------------------------------------------ */
+/* Auto-flip strategy popup                                            */
+/* ------------------------------------------------------------------ */
+
+function setAutoStrategy(strategyId) {
+  if (!STRATEGY_LABEL.has(strategyId)) return;
+  state.autoStrategy = strategyId;
+  for (const option of els.autoOptions) {
+    const selected = option.dataset.strategy === strategyId;
+    option.setAttribute("aria-checked", String(selected));
+    option.tabIndex = selected ? 0 : -1;
+  }
+}
+
+function closeAutoMenu({ restoreFocus = false } = {}) {
+  if (els.autoMenu.hidden) return;
+  els.autoMenu.hidden = true;
+  els.autoBtn.setAttribute("aria-expanded", "false");
+  if (restoreFocus) els.autoBtn.focus({ preventScroll: true });
+}
+
+function openAutoMenu() {
+  if (els.autoMenuWrap.hidden || !els.autoMenu.hidden) return;
+  els.autoMenu.hidden = false;
+  els.autoBtn.setAttribute("aria-expanded", "true");
+  const selected = els.autoOptions.find((option) => option.getAttribute("aria-checked") === "true");
+  (selected ?? els.autoOptions[0]).focus({ preventScroll: true });
+}
+
+function focusAutoOption(offset) {
+  const count = els.autoOptions.length;
+  const index = els.autoOptions.indexOf(document.activeElement);
+  els.autoOptions[(index + offset + count) % count].focus();
+}
+
+function onAutoMenuKeydown(event) {
+  if (els.autoMenu.hidden) return;
+  switch (event.key) {
+    case "ArrowDown":
+      event.preventDefault();
+      focusAutoOption(1);
+      break;
+    case "ArrowUp":
+      event.preventDefault();
+      focusAutoOption(-1);
+      break;
+    case "Home":
+      event.preventDefault();
+      els.autoOptions[0].focus();
+      break;
+    case "End":
+      event.preventDefault();
+      els.autoOptions[els.autoOptions.length - 1].focus();
+      break;
+    case "Escape":
+      event.preventDefault();
+      closeAutoMenu({ restoreFocus: true });
+      break;
+    case "Tab":
+      closeAutoMenu();
+      break;
+    default:
+      break;
+  }
+}
+
+function startAuto(strategyId) {
   if (state.phase !== "ready" && state.phase !== "manual") return;
+  if (strategyId) setAutoStrategy(strategyId);
+  closeAutoMenu();
   if (state.phase === "manual" && !syncStakeFromInput()) return;
   if (!state.run && !beginRun()) return;
 
-  state.autoStrategy = els.strategySelect.value;
   state.phase = "auto";
   showTicker(`Auto-flip · ${strategyLabel(state.autoStrategy)}`, "");
   render();
+  // The trigger is hidden while auto runs, so hand keyboard focus to the live controls.
+  els.pauseBtn.focus({ preventScroll: true });
   startAutoLoop();
 }
 
@@ -510,6 +578,7 @@ function newRun() {
   els.betInput.value = String(startingBet);
   clearErrors();
   hideTicker();
+  closeAutoMenu();
   setChartExpanded(false);
   render();
 
@@ -609,7 +678,17 @@ for (const button of els.pickButtons) {
 }
 
 els.flipBtn.addEventListener("click", flipManual);
-els.autoBtn.addEventListener("click", startAuto);
+els.autoBtn.addEventListener("click", () => {
+  if (els.autoMenu.hidden) openAutoMenu();
+  else closeAutoMenu({ restoreFocus: true });
+});
+for (const option of els.autoOptions) {
+  option.addEventListener("click", () => startAuto(option.dataset.strategy));
+}
+els.autoMenu.addEventListener("keydown", onAutoMenuKeydown);
+document.addEventListener("pointerdown", (event) => {
+  if (!els.autoMenu.hidden && !els.autoMenuWrap.contains(event.target)) closeAutoMenu();
+});
 els.pauseBtn.addEventListener("click", () => {
   if (state.phase === "auto") pauseAuto();
   else if (state.phase === "paused") resumeAuto();
