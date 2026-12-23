@@ -1620,18 +1620,18 @@ button:disabled {
 }
 
 .summary-step {
-  padding: 14px 16px;
+  padding: 10px 16px;
   border-radius: 16px;
-  background: rgba(19, 35, 29, 0.045);
 }
 
 .summary-step--edge {
+  padding: 14px 16px;
   background: var(--house-wash);
 }
 
 .summary-step-head {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 12px;
 }
