@@ -997,6 +997,11 @@ button:disabled {
   gap: 12px;
 }
 
+.position-head-top .section-label {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
 .run-meta {
   min-width: 0;
   overflow: hidden;
@@ -1018,23 +1023,27 @@ button:disabled {
 
 .standing-row {
   display: flex;
+  flex-wrap: nowrap;
   align-items: baseline;
   justify-content: space-between;
-  gap: 12px;
+  gap: 10px;
 }
 
 .standing-label {
+  flex-shrink: 0;
   color: var(--label);
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.005em;
+  white-space: nowrap;
 }
 
 .standing-value {
   margin: 0;
+  min-width: 0;
   color: var(--ink);
   font-family: var(--serif);
-  font-size: clamp(23px, 3.1vw, 32px);
+  font-size: clamp(20px, 3.1vw, 32px);
   font-weight: 600;
   line-height: 1.12;
   letter-spacing: -0.022em;
@@ -1601,14 +1610,6 @@ button:disabled {
   overflow: auto;
 }
 
-.summary-intro {
-  margin: 0;
-  color: var(--ink-soft);
-  font-size: 14px;
-  font-weight: 550;
-  line-height: 1.45;
-}
-
 .summary-steps {
   margin: 0;
   padding: 0;
@@ -1666,15 +1667,6 @@ button:disabled {
 
 .summary-step--edge .summary-step-value {
   color: var(--house-dark);
-}
-
-.summary-step-note {
-  margin: 6px 0 0;
-  color: var(--ink-soft);
-  font-size: 13px;
-  font-weight: 550;
-  line-height: 1.45;
-  font-variant-numeric: tabular-nums;
 }
 
 .summary-how h3,
@@ -2026,7 +2018,7 @@ button:disabled {
   }
 
   .standing-value {
-    font-size: clamp(20px, 5.8vw, 25px);
+    font-size: clamp(18px, 5.2vw, 25px);
   }
 
   .standing-label {
@@ -2254,6 +2246,18 @@ button:disabled {
   .leadbar-caption {
     font-size: 8px;
     letter-spacing: 0.02em;
+  }
+
+  .standing-row {
+    gap: 6px;
+  }
+
+  .standing-label {
+    font-size: 10px;
+  }
+
+  .standing-value {
+    font-size: 16px;
   }
 }
 

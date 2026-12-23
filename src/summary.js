@@ -10,13 +10,13 @@ function money(value) {
 }
 
 /**
- * One-line standing for a profit figure: positive is the player up, negative is the house up.
- * The hypothetical form is used for the no-house-edge comparison row.
+ * Compact one-line standing for a profit figure: positive is the player up, negative is
+ * the house up.
  */
-export function profitStanding(playerNetProfit, { hypothetical = false } = {}) {
+export function profitStanding(playerNetProfit) {
   const profit = Number.isFinite(playerNetProfit) ? playerNetProfit : 0;
-  if (profit > 0) return `${hypothetical ? "You\u2019d be" : "You\u2019re"} up ${signedMoney(profit)}`;
-  if (profit < 0) return `${hypothetical ? "House would be" : "House is"} up ${signedMoney(-profit)}`;
+  if (profit > 0) return `You ${signedMoney(profit)}`;
+  if (profit < 0) return `House ${signedMoney(-profit)}`;
   return "Even";
 }
 
@@ -42,8 +42,11 @@ export function summarizeEdge({ playerWins = 0, playerLosses = 0, startingBet = 
   const winReturn = money(bet * 2 * (1 - edge / 100));
   const winProfit = money(winReturn - bet);
   const winShade = money(bet - winProfit);
+  const totalStaked = money((wins + losses) * bet);
   const playerNetProfit = money(wins * winProfit - losses * bet);
   const fairNetProfit = money((wins - losses) * bet);
+  const actualLeftWith = money(totalStaked + playerNetProfit);
+  const fairLeftWith = money(totalStaked + fairNetProfit);
   const edgeCost = money(fairNetProfit - playerNetProfit);
   const expectedHouseProfit = money(((wins + losses) * bet * edge) / 100);
 
@@ -51,8 +54,11 @@ export function summarizeEdge({ playerWins = 0, playerLosses = 0, startingBet = 
     winReturn,
     winProfit,
     winShade,
+    totalStaked,
     playerNetProfit,
     fairNetProfit,
+    actualLeftWith,
+    fairLeftWith,
     edgeCost,
     expectedHouseProfit,
   };

@@ -83,13 +83,9 @@ const els = {
   summaryTitle: $("summaryTitle"),
   summaryStartOverBtn: $("summaryStartOverBtn"),
   summaryCloseBtn: $("summaryCloseBtn"),
-  summaryIntro: $("summaryIntro"),
   summaryActual: $("summaryActual"),
-  summaryActualNote: $("summaryActualNote"),
   summaryFair: $("summaryFair"),
-  summaryFairNote: $("summaryFairNote"),
   summaryEdge: $("summaryEdge"),
-  summaryEdgeNote: $("summaryEdgeNote"),
   summaryHowText: $("summaryHowText"),
   summaryExpected: $("summaryExpected"),
   donateStatus: $("donateStatus"),
@@ -349,21 +345,13 @@ function paintSummary() {
   const math = summarizeEdge({ playerWins, playerLosses, startingBet, edgePct });
   const edgeName = edgeBet || "house edge";
 
-  els.summaryIntro.textContent = `Over ${plural(flips, "flip")} at ${money(startingBet)} a flip, here’s how the ${edgePct.toFixed(2)}% edge (${edgeName}) added up.`;
-
-  els.summaryActual.textContent = signedMoney(math.playerNetProfit);
+  els.summaryActual.textContent = money(math.actualLeftWith);
   els.summaryActual.dataset.tone = profitTone(math.playerNetProfit);
-  els.summaryActualNote.textContent = `${plural(playerWins, "win")} × ${signedMoney(math.winProfit)} and ${plural(playerLosses, "loss")} × ${signedMoney(-startingBet)} = ${signedMoney(math.playerNetProfit)}.`;
 
-  els.summaryFair.textContent = signedMoney(math.fairNetProfit);
+  els.summaryFair.textContent = money(math.fairLeftWith);
   els.summaryFair.dataset.tone = profitTone(math.fairNetProfit);
-  els.summaryFairNote.textContent = `A fair win pays 2× your stake, so every win is ${signedMoney(startingBet)}: (${playerWins} − ${playerLosses}) × ${money(startingBet)} = ${signedMoney(math.fairNetProfit)}.`;
 
   els.summaryEdge.textContent = money(math.edgeCost);
-  els.summaryEdgeNote.textContent =
-    playerWins === 0
-      ? `You didn’t win a flip this run, so the edge never got its cut — a loss costs the full ${money(startingBet)} either way.`
-      : `Each win was shaded by ${money(math.winShade)}: ${plural(playerWins, "winning flip")} × ${money(math.winShade)} = ${money(math.edgeCost)}.`;
 
   els.summaryHowText.textContent = `On a fair coin flip, a ${money(startingBet)} bet pays 2× back: ${money(startingBet * 2)} on a win, for a ${signedMoney(startingBet)} profit. With the ${edgePct.toFixed(2)}% ${edgeName} edge, a win only returns ${money(math.winReturn)} — a ${signedMoney(math.winProfit)} profit, ${money(math.winShade)} less. A loss still costs the full ${money(startingBet)}. The house doesn’t need to win more flips; it just takes that shade on every win, and across a run it becomes the difference above.`;
 
@@ -494,7 +482,7 @@ function render({ revealMs = 0 } = {}) {
 
   els.standingActualValue.textContent = profitStanding(playerNet);
   els.standingActualValue.dataset.tone = profitTone(playerNet);
-  els.standingFairValue.textContent = profitStanding(fairProfit, { hypothetical: true });
+  els.standingFairValue.textContent = profitStanding(fairProfit);
   els.standingFairValue.dataset.tone = profitTone(fairProfit);
 
   leadbar.update({
@@ -520,18 +508,17 @@ function render({ revealMs = 0 } = {}) {
   renderControls(summary, totalFlips);
 }
 
-/** Compact reminder of the active (or previewed) setup settings. */
+/** Pre-run preview of the setup settings; hidden once the run starts. */
 function paintRunMeta() {
+  const ready = state.phase === "ready";
+  els.runMeta.hidden = !ready;
+  if (!ready) return;
   const preset = HOUSE_EDGE_BY_ID.get(els.edgeSelect.value) ?? HOUSE_EDGES[0];
-  const run = state.run;
-  const flips = run ? run.config.flips : previewFlips();
-  const edgePct = run ? run.config.edgePct : preset.edgePct;
-  const bet = run ? run.config.startingBet : previewBet();
-  const runPreset = run ? HOUSE_EDGES.find((entry) => entry.name === run.config.edgeBet) : null;
-  const short = runPreset?.short ?? (run ? run.config.edgeBet || preset.short : preset.short);
-  const name = runPreset?.name ?? preset.name;
-  els.runMeta.textContent = `${flips} flips · ${edgePct.toFixed(2)}% ${short} · $${bet} bet`;
-  els.runMeta.title = `${flips} flips · ${name} (${edgePct.toFixed(2)}%) · $${bet} starting bet`;
+  const flips = previewFlips();
+  const edgePct = preset.edgePct;
+  const bet = previewBet();
+  els.runMeta.textContent = `${flips} flips · ${edgePct.toFixed(2)}% ${preset.short} · $${bet} bet`;
+  els.runMeta.title = `${flips} flips · ${preset.name} (${edgePct.toFixed(2)}%) · $${bet} starting bet`;
 }
 
 function renderControls(summary, totalFlips) {
