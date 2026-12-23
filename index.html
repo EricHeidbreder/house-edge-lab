@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Flip a fair coin against the house and watch a small edge add up. Set the flips, house edge, and bet; download the full run as CSV.">
+  <meta name="description" content="Flip a fair coin against a casino house edge and watch it add up. Pick a casino bet, set the flips and starting bet, and download the full run as CSV.">
   <meta name="theme-color" content="#f5f2ea">
   <title>House Edge Lab</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23d7a13b'/%3E%3Ccircle cx='32' cy='32' r='24' fill='none' stroke='%23f6d98f' stroke-width='3'/%3E%3Ctext x='32' y='43' font-family='Georgia,serif' font-size='32' font-weight='700' text-anchor='middle' fill='%234a3308'%3EH%3C/text%3E%3C/svg%3E">
@@ -45,11 +45,17 @@
               <input id="flipsInput" type="number" value="100" min="1" max="1000" step="1" inputmode="numeric" autocomplete="off" aria-describedby="setupError">
             </span>
           </label>
-          <label class="field" id="edgeField">
+          <label class="field field-edge" id="edgeField">
             <span class="field-label">House edge</span>
-            <span class="field-control">
-              <input id="edgeInput" type="number" value="5" min="0" max="50" step="0.5" inputmode="decimal" autocomplete="off" aria-describedby="setupError">
-              <span class="field-affix" aria-hidden="true">%</span>
+            <span class="field-control select-control">
+              <select id="edgeSelect" aria-label="House edge" aria-describedby="setupError"></select>
+              <span class="select-face" aria-hidden="true">
+                <span class="select-pct" id="edgeDisplayPct">2.70%</span>
+                <span class="select-name" id="edgeDisplayName">Single-Zero</span>
+              </span>
+              <svg class="select-caret" viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M2.5 4.5 6 8l3.5-3.5"/>
+              </svg>
             </span>
           </label>
           <label class="field" id="betField">
@@ -139,6 +145,22 @@
             <span id="scaleMax">+$50</span>
           </div>
         </div>
+        <div class="leadbar leadbar--games" id="gamesBar">
+          <div class="leadbar-values">
+            <span class="leadbar-side leadbar-side--house" id="houseWins">House 0</span>
+            <span class="leadbar-caption">Games won</span>
+            <span class="leadbar-side leadbar-side--player" id="playerWins">You 0</span>
+          </div>
+          <div class="leadbar-track-wrap">
+            <div class="leadbar-track" id="gamesTrack" role="img" aria-label="Games won bar">
+              <div class="leadbar-zone leadbar-zone--house"></div>
+              <div class="leadbar-zone leadbar-zone--player"></div>
+              <div class="leadbar-fill" id="gamesFill"></div>
+              <div class="leadbar-zero" aria-hidden="true"></div>
+              <div class="leadbar-knob" id="gamesKnob"></div>
+            </div>
+          </div>
+        </div>
       </div>
 
       <dl class="stats" aria-label="Run totals">
@@ -149,14 +171,6 @@
         <div class="stat">
           <dt>Expected house profit</dt>
           <dd id="statExpected">$0.00</dd>
-        </div>
-        <div class="stat">
-          <dt>Actual house profit</dt>
-          <dd class="stat-house" id="statActual">$0.00</dd>
-        </div>
-        <div class="stat">
-          <dt>Flips you led</dt>
-          <dd id="statAhead">0<span class="stat-of"> / 100</span></dd>
         </div>
       </dl>
 

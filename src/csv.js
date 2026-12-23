@@ -6,6 +6,7 @@ const COLUMN_DEFS = [
   { header: "coin_result", key: "coinResult", type: "text" },
   { header: "outcome", key: "outcome", type: "text" },
   { header: "house_edge_pct", key: "houseEdgePct", type: "edge" },
+  { header: "house_edge_bet", key: "houseEdgeBet", type: "text" },
   { header: "bet", key: "bet", type: "money" },
   { header: "amount_returned", key: "amountReturned", type: "money" },
   { header: "player_profit_delta", key: "playerProfitDelta", type: "money" },
@@ -39,7 +40,7 @@ function formatField(type, value) {
     case "integer":
       return String(value);
     case "edge":
-      return fixed(value, 1);
+      return fixed(value, 2);
     case "money":
       return fixed(value, 2);
     case "text":

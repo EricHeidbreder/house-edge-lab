@@ -1,10 +1,10 @@
 import {
   LIMITS,
   STRATEGIES,
-  STAKE_ERROR,
+  HOUSE_EDGES,
+  DEFAULT_HOUSE_EDGE_ID,
   validateConfig,
   createRun,
-  applyStake,
   resolveFlip,
   summarize,
 } from "./simulator.js";
@@ -13,7 +13,7 @@ import { computeRange } from "./scale.js";
 import { signedMoney, money, wholeMoney } from "./format.js";
 import { createRng } from "./rng.js";
 import { createChart } from "./chart.js";
-import { createLeadBar } from "./leadbar.js";
+import { createLeadBar, createGamesBar } from "./leadbar.js";
 
 const MANUAL_REVEAL_MS = 320;
 const AUTO_REVEAL_MS = 90;
@@ -26,7 +26,9 @@ const els = {
   flipsField: $("flipsField"),
   flipsInput: $("flipsInput"),
   edgeField: $("edgeField"),
-  edgeInput: $("edgeInput"),
+  edgeSelect: $("edgeSelect"),
+  edgeDisplayPct: $("edgeDisplayPct"),
+  edgeDisplayName: $("edgeDisplayName"),
   betField: $("betField"),
   betInput: $("betInput"),
   betLabel: $("betLabel"),
@@ -59,18 +61,52 @@ const els = {
   position: document.querySelector(".position"),
   statStaked: $("statStaked"),
   statExpected: $("statExpected"),
-  statActual: $("statActual"),
-  statAhead: $("statAhead"),
 
   toast: $("toast"),
 };
 
-const statOf = els.statAhead.querySelector(".stat-of");
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+const HOUSE_EDGE_BY_ID = new Map(HOUSE_EDGES.map((preset) => [preset.id, preset]));
+
+/** Fill the House edge dropdown with casino bets grouped by game. */
+function buildEdgeOptions() {
+  const groups = new Map();
+  for (const preset of HOUSE_EDGES) {
+    if (!groups.has(preset.group)) groups.set(preset.group, []);
+    groups.get(preset.group).push(preset);
+  }
+  const fragment = document.createDocumentFragment();
+  for (const [groupName, presets] of groups) {
+    const group = document.createElement("optgroup");
+    group.label = groupName;
+    for (const preset of presets) {
+      const option = document.createElement("option");
+      option.value = preset.id;
+      option.textContent = `${preset.name} — ${preset.edgePct.toFixed(2)}%`;
+      group.append(option);
+    }
+    fragment.append(group);
+  }
+  els.edgeSelect.replaceChildren(fragment);
+  els.edgeSelect.value = DEFAULT_HOUSE_EDGE_ID;
+}
+
+/** Refresh the closed-field display (edge % plus the short bet name). */
+function paintEdgeFace() {
+  const preset = HOUSE_EDGE_BY_ID.get(els.edgeSelect.value) ?? HOUSE_EDGES[0];
+  els.edgeDisplayPct.textContent = `${preset.edgePct.toFixed(2)}%`;
+  els.edgeDisplayName.textContent = preset.short;
+  els.edgeDisplayName.title = preset.name;
+}
+
+buildEdgeOptions();
+paintEdgeFace();
 
 const rng = createRng();
 const chart = createChart(els.chartHost);
 const leadbar = createLeadBar(els.position);
+const gamesbar = createGamesBar();
 
 const state = {
   run: null,
@@ -97,7 +133,7 @@ const FIELD_REFS = {
 
 function setFieldInvalid(fieldKey, invalid) {
   const wrap = FIELD_REFS[fieldKey];
-  const input = wrap.querySelector("input");
+  const input = wrap.querySelector("input, select");
   wrap.classList.toggle("is-invalid", invalid);
   if (invalid) input.setAttribute("aria-invalid", "true");
   else input.removeAttribute("aria-invalid");
@@ -120,20 +156,6 @@ function paintErrors(errors) {
   state.errorsShown = Boolean(first);
 }
 
-function showBetError() {
-  setFieldInvalid("startingBet", true);
-  els.setupError.textContent = STAKE_ERROR;
-  state.errorsShown = true;
-}
-
-function clearBetError() {
-  setFieldInvalid("startingBet", false);
-  if (state.errorsShown) {
-    els.setupError.textContent = "";
-    state.errorsShown = false;
-  }
-}
-
 function numberFrom(input) {
   const raw = input.value.trim();
   if (raw === "") return NaN;
@@ -141,15 +163,13 @@ function numberFrom(input) {
 }
 
 function readConfig() {
+  const preset = HOUSE_EDGE_BY_ID.get(els.edgeSelect.value) ?? HOUSE_EDGE_BY_ID.get(DEFAULT_HOUSE_EDGE_ID);
   return {
     flips: numberFrom(els.flipsInput),
-    edgePct: numberFrom(els.edgeInput),
+    edgePct: preset.edgePct,
     startingBet: numberFrom(els.betInput),
+    edgeBet: preset.name,
   };
-}
-
-function stakeIsValid(stake) {
-  return validateConfig({ flips: 1, edgePct: 0, startingBet: stake }).ok;
 }
 
 /** Validate the three setup values; paints errors and returns the config, or null. */
@@ -158,24 +178,6 @@ function validateSetup() {
   const { ok, errors } = validateConfig(config);
   paintErrors(errors);
   return ok ? config : null;
-}
-
-/** Push the stake field into the live run. Returns false (with an error shown) if invalid. */
-function syncStakeFromInput() {
-  if (!state.run) return true;
-  const stake = numberFrom(els.betInput);
-  if (!stakeIsValid(stake)) {
-    showBetError();
-    return false;
-  }
-  try {
-    applyStake(state.run, stake);
-  } catch {
-    showBetError();
-    return false;
-  }
-  clearBetError();
-  return true;
 }
 
 /* ------------------------------------------------------------------ */
@@ -250,11 +252,12 @@ function render({ revealMs = 0 } = {}) {
         flipsDone: 0,
         totalFlips: previewFlips(),
         complete: false,
-        playerAheadFlips: 0,
         totalStaked: 0,
         expectedHouseProfit: 0,
         playerNetProfit: 0,
         houseNetProfit: 0,
+        playerWins: 0,
+        playerLosses: 0,
         leader: "Tie",
       };
 
@@ -288,13 +291,13 @@ function render({ revealMs = 0 } = {}) {
     range,
   });
 
+  gamesbar.update({
+    playerWins: summary.playerWins,
+    houseWins: summary.playerLosses,
+  });
+
   els.statStaked.textContent = wholeMoney(summary.totalStaked);
   els.statExpected.textContent = signedMoney(summary.expectedHouseProfit);
-  els.statActual.textContent = signedMoney(summary.houseNetProfit);
-  els.statActual.classList.toggle("stat-house", summary.houseNetProfit > 0);
-  els.statActual.classList.toggle("stat-player", summary.houseNetProfit < 0);
-  statOf.textContent = ` / ${totalFlips}`;
-  els.statAhead.replaceChildren(String(summary.playerAheadFlips), statOf);
 
   renderControls(summary, totalFlips);
 }
@@ -306,12 +309,12 @@ function renderControls(summary, totalFlips) {
   const paused = phase === "paused";
   const complete = phase === "complete";
   const canPick = ready || phase === "manual";
-  const canEditStake = ready || phase === "manual" || paused;
 
+  // Setup values — including the starting bet — lock as soon as the first flip starts the run.
   els.flipsInput.disabled = !ready;
-  els.edgeInput.disabled = !ready;
-  els.betInput.disabled = !canEditStake;
-  els.betLabel.textContent = ready ? "Starting bet" : "Bet per flip";
+  els.edgeSelect.disabled = !ready;
+  els.betInput.disabled = !ready;
+  els.betLabel.textContent = "Starting bet";
 
   for (const button of els.pickButtons) button.disabled = !canPick;
 
@@ -379,7 +382,6 @@ function selectPick(pick) {
 
 function flipManual() {
   if (state.phase !== "ready" && state.phase !== "manual") return;
-  if (state.phase === "manual" && !syncStakeFromInput()) return;
   if (!state.run && !beginRun()) return;
 
   const row = resolveFlip(state.run, { mode: "manual", pick: state.pick });
@@ -504,7 +506,6 @@ function startAuto(strategyId) {
   if (state.phase !== "ready" && state.phase !== "manual") return;
   if (strategyId) setAutoStrategy(strategyId);
   closeAutoMenu();
-  if (state.phase === "manual" && !syncStakeFromInput()) return;
   if (!state.run && !beginRun()) return;
 
   state.phase = "auto";
@@ -519,9 +520,6 @@ function finishRun(lastRow) {
   cancelAutoLoop();
   state.phase = "complete";
   state.lastTs = null;
-
-  // A completed run uses the stake that was actually applied.
-  els.betInput.value = String(state.run.stake);
   clearErrors();
 
   showTicker(`${rowMessage(lastRow)} · Run complete`, toneFor(lastRow));
@@ -539,15 +537,14 @@ function pauseAuto() {
   cancelAutoLoop();
   state.phase = "paused";
   state.lastTs = null;
-  showTicker("Paused. Change your bet, then resume.");
+  showTicker("Paused. Resume when you’re ready.");
   render();
 }
 
 function resumeAuto() {
   if (state.phase !== "paused") return;
-  if (!syncStakeFromInput()) return;
   state.phase = "auto";
-  showTicker(`Resumed — ${money(state.run.stake)} per flip`, "");
+  showTicker(`Resumed — ${money(state.run.config.startingBet)} per flip`, "");
   render();
   startAutoLoop();
 }
@@ -555,9 +552,6 @@ function resumeAuto() {
 function autoFinish() {
   if (state.phase !== "auto" && state.phase !== "paused") return;
   cancelAutoLoop();
-
-  // Finish at the currently applied stake; an unfinished edit in the bet field is discarded.
-  if (state.phase === "paused") syncStakeFromInput();
 
   let last = null;
   while (!state.run.complete) {
@@ -570,12 +564,10 @@ function newRun() {
   if (!state.run) return;
   cancelAutoLoop();
 
-  const { startingBet } = state.run.config;
   state.run = null;
   state.phase = "ready";
   state.lastTs = null;
 
-  els.betInput.value = String(startingBet);
   clearErrors();
   hideTicker();
   closeAutoMenu();
@@ -599,7 +591,7 @@ function downloadCsv() {
   const link = document.createElement("a");
   const { flips, edgePct } = run.config;
   link.href = url;
-  link.download = `house-edge-lab-${flips}-flips-${edgePct}-pct-edge.csv`;
+  link.download = `house-edge-lab-${flips}-flips-${edgePct.toFixed(2)}-pct-edge.csv`;
   link.hidden = true;
   document.body.append(link);
   link.click();
@@ -616,6 +608,7 @@ function downloadCsv() {
 
 function onSetupInput() {
   if (state.phase !== "ready") return;
+  paintEdgeFace();
   if (state.errorsShown) {
     const { ok, errors } = validateConfig(readConfig());
     paintErrors(errors);
@@ -624,49 +617,12 @@ function onSetupInput() {
   render();
 }
 
-function onBetInput() {
-  const phase = state.phase;
-
-  if (phase === "ready") {
-    if (state.errorsShown) {
-      const { ok, errors } = validateConfig(readConfig());
-      paintErrors(errors);
-      state.errorsShown = !ok;
-    }
-    render();
-    return;
-  }
-
-  if (phase !== "manual" && phase !== "paused") return;
-
-  const stake = numberFrom(els.betInput);
-  if (stakeIsValid(stake)) {
-    try {
-      applyStake(state.run, stake);
-    } catch {
-      return;
-    }
-    if (state.errorsShown && els.setupError.textContent === STAKE_ERROR) clearBetError();
-  } else if (state.errorsShown) {
-    showBetError();
-  }
-}
-
 function onBetCommit() {
-  const phase = state.phase;
-
-  if (phase === "ready") {
-    if (state.errorsShown) {
-      paintErrors(validateConfig(readConfig()).errors);
-    } else if (!stakeIsValid(numberFrom(els.betInput))) {
-      paintErrors({ startingBet: STAKE_ERROR });
-    }
-    render();
-    return;
+  if (state.phase !== "ready") return;
+  if (state.errorsShown) {
+    paintErrors(validateConfig(readConfig()).errors);
   }
-
-  if (phase !== "manual" && phase !== "paused") return;
-  syncStakeFromInput();
+  render();
 }
 
 /* ------------------------------------------------------------------ */
@@ -702,8 +658,8 @@ els.chartToggleBtn.addEventListener("click", () => {
 });
 
 els.flipsInput.addEventListener("input", onSetupInput);
-els.edgeInput.addEventListener("input", onSetupInput);
-els.betInput.addEventListener("input", onBetInput);
+els.edgeSelect.addEventListener("change", onSetupInput);
+els.betInput.addEventListener("input", onSetupInput);
 els.betInput.addEventListener("change", onBetCommit);
 
 // Keep focus rings and the chart crisp when the reduced-motion setting changes mid-session.

@@ -50,3 +50,14 @@ export function leadFraction(playerNetProfit, range) {
   const raw = (playerNetProfit + range) / (2 * range);
   return Math.min(1, Math.max(0, raw));
 }
+
+/**
+ * Position of the player's share on the games-won tug-of-war, as 0..1.
+ * Level wins sit at 0.5; sweeping every flip puts the knob at 1 (player) or 0 (house).
+ */
+export function winFraction(playerWins, houseWins) {
+  const total = playerWins + houseWins;
+  if (!(total > 0)) return 0.5;
+  const raw = 0.5 + (playerWins - houseWins) / (2 * total);
+  return Math.min(1, Math.max(0, raw));
+}

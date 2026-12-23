@@ -4,8 +4,8 @@ export const LIMITS = Object.freeze({
   defaultFlips: 100,
   minEdge: 0,
   maxEdge: 50,
-  edgeStep: 0.5,
-  defaultEdge: 5,
+  edgeStep: 0.01,
+  defaultEdge: 2.7,
   minStake: 1,
   maxStake: 1000,
   defaultStake: 10,
@@ -21,7 +21,28 @@ export const STRATEGIES = Object.freeze([
 
 const STRATEGY_BY_ID = new Map(STRATEGIES.map((strategy) => [strategy.id, strategy]));
 
+/**
+ * Casino bets offered in the house-edge dropdown, with their published house edges
+ * (Wizard of Odds, per bet made). `name` is the plain-word form used in the CSV and
+ * option list; `short` is the compact closed-field display.
+ */
+export const HOUSE_EDGES = Object.freeze([
+  Object.freeze({ id: "roulette-single-zero", group: "Roulette", name: "Single-Zero Roulette", short: "Single-Zero", edgePct: 2.7 }),
+  Object.freeze({ id: "roulette-double-zero", group: "Roulette", name: "Double-Zero Roulette", short: "Double-Zero", edgePct: 5.26 }),
+  Object.freeze({ id: "blackjack", group: "Blackjack", name: "Blackjack (Basic Strategy)", short: "Blackjack", edgePct: 0.43 }),
+  Object.freeze({ id: "baccarat-player", group: "Baccarat", name: "Baccarat Player", short: "Baccarat Player", edgePct: 1.24 }),
+  Object.freeze({ id: "baccarat-banker", group: "Baccarat", name: "Baccarat Banker", short: "Baccarat Banker", edgePct: 1.06 }),
+  Object.freeze({ id: "craps-pass-line", group: "Craps", name: "Craps Pass Line", short: "Pass Line", edgePct: 1.41 }),
+  Object.freeze({ id: "craps-dont-pass", group: "Craps", name: "Craps Don't Pass", short: "Don't Pass", edgePct: 1.36 }),
+  Object.freeze({ id: "craps-pass-line-10x", group: "Craps", name: "Craps Pass Line + 10x Odds", short: "Pass + 10x Odds", edgePct: 0.18 }),
+  Object.freeze({ id: "craps-dont-pass-10x", group: "Craps", name: "Craps Don't Pass + 10x Odds", short: "Don't Pass + 10x", edgePct: 0.12 }),
+  Object.freeze({ id: "craps-any-seven", group: "Craps", name: "Craps Any Seven", short: "Any Seven", edgePct: 16.67 }),
+]);
+
+export const DEFAULT_HOUSE_EDGE_ID = "roulette-single-zero";
+
 export const STAKE_ERROR = "Use whole dollars from $1 to $1,000.";
+export const EDGE_ERROR = "Use a house edge from 0% to 50% in 0.01% steps.";
 
 function roundTo(value, decimals) {
   const factor = 10 ** decimals;
@@ -37,7 +58,9 @@ function isWholeNumberInRange(value, min, max) {
 }
 
 function isOnStep(value) {
-  return Math.abs(value / LIMITS.edgeStep - Math.round(value / LIMITS.edgeStep)) < 1e-9;
+  // Compare in hundredths so preset edges like 0.43 and 16.67 are not tripped up by float drift.
+  const hundredths = 1 / LIMITS.edgeStep;
+  return Math.abs(value * hundredths - Math.round(value * hundredths)) < 1e-7;
 }
 
 function opposite(pick) {
@@ -60,7 +83,7 @@ function requireRun(run) {
  */
 export function validateConfig(config) {
   const errors = {};
-  const { flips, edgePct, startingBet } = config ?? {};
+  const { flips, edgePct, startingBet, edgeBet } = config ?? {};
 
   if (!isWholeNumberInRange(flips, LIMITS.minFlips, LIMITS.maxFlips)) {
     errors.flips = "Enter a whole number of flips from 1 to 1,000.";
@@ -73,7 +96,11 @@ export function validateConfig(config) {
     edgePct > LIMITS.maxEdge ||
     !isOnStep(edgePct)
   ) {
-    errors.edgePct = "Use a house edge from 0% to 50% in 0.5% steps.";
+    errors.edgePct = EDGE_ERROR;
+  }
+
+  if (edgeBet !== undefined && (typeof edgeBet !== "string" || edgeBet.length > 80)) {
+    errors.edgeBet = "House edge bet must be text.";
   }
 
   if (!isWholeNumberInRange(startingBet, LIMITS.minStake, LIMITS.maxStake)) {
@@ -98,26 +125,14 @@ export function createRun(config, rng = Math.random) {
     throw error;
   }
 
-  const { flips, edgePct, startingBet } = config;
+  const { flips, edgePct, startingBet, edgeBet } = config;
   return {
-    config: Object.freeze({ flips, edgePct, startingBet }),
-    stake: startingBet,
+    config: Object.freeze({ flips, edgePct, startingBet, edgeBet: edgeBet ?? "" }),
     previousPick: null,
     rows: [],
     complete: false,
     rng,
   };
-}
-
-/** Change the stake for subsequent flips. Only allowed before the run is complete. */
-export function applyStake(run, stake) {
-  requireRun(run);
-  if (run.complete) throw new RangeError("This run is already complete.");
-  if (!isWholeNumberInRange(stake, LIMITS.minStake, LIMITS.maxStake)) {
-    throw new RangeError(`Stake: ${STAKE_ERROR.charAt(0).toLowerCase()}${STAKE_ERROR.slice(1)}`);
-  }
-  run.stake = stake;
-  return run;
 }
 
 /** Pick the player's side for an auto flip. This never touches the coin. */
@@ -173,8 +188,9 @@ export function resolveFlip(run, options = {}) {
   const coinResult = run.rng() < 0.5 ? "heads" : "tails";
   const win = playerPick === coinResult;
 
-  const { flips, edgePct } = run.config;
-  const bet = run.stake;
+  const { flips, edgePct, edgeBet } = run.config;
+  // The starting bet is locked for the whole run; there is no mid-run stake change.
+  const bet = run.config.startingBet;
   const payout = money(bet * 2 * (1 - edgePct / 100));
   const amountReturned = win ? payout : 0;
   const playerProfitDelta = money(amountReturned - bet);
@@ -198,6 +214,7 @@ export function resolveFlip(run, options = {}) {
     coinResult: titleCase(coinResult),
     outcome: win ? "Win" : "Loss",
     houseEdgePct: edgePct,
+    houseEdgeBet: edgeBet,
     bet,
     amountReturned,
     playerProfitDelta,

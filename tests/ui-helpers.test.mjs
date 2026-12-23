@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { niceCeil, niceStep, computeRange, leadFraction, axisTickIndices } from "../src/scale.js";
+import { niceCeil, niceStep, computeRange, leadFraction, winFraction, axisTickIndices } from "../src/scale.js";
 import { signedMoney, money, wholeMoney, axisMoney } from "../src/format.js";
 
 test("niceCeil rounds up to 1, 2, 2.5, or 5 times a power of ten", () => {
@@ -54,6 +54,16 @@ test("leadFraction maps player profit onto a symmetric range and clamps safely",
   assert.equal(leadFraction(999, 100), 1);
   assert.equal(leadFraction(-999, 100), 0);
   assert.equal(leadFraction(10, 0), 0.5);
+});
+
+test("winFraction centers even games and pulls to the far side on a sweep", () => {
+  assert.equal(winFraction(0, 0), 0.5);
+  assert.equal(winFraction(10, 0), 1);
+  assert.equal(winFraction(0, 10), 0);
+  assert.equal(winFraction(53, 47), 0.53);
+  assert.equal(winFraction(47, 53), 0.47);
+  assert.equal(winFraction(5, 5), 0.5);
+  assert.equal(winFraction(13, 7), 0.65);
 });
 
 test("signedMoney uses true minus signs and leaves zero unsigned", () => {
