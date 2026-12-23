@@ -1068,14 +1068,20 @@ button:disabled {
 
 .leadbar-values {
   display: flex;
+  flex-wrap: nowrap;
   align-items: baseline;
   justify-content: space-between;
-  gap: 12px;
+  gap: 8px;
   padding: 0 12px;
   font-size: 13px;
   font-weight: 700;
   letter-spacing: -0.005em;
   font-variant-numeric: tabular-nums;
+}
+
+.leadbar-side {
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 
 .leadbar-side--house {
@@ -2030,6 +2036,7 @@ button:disabled {
   }
 
   .leadbar-values {
+    gap: 6px;
     font-size: 12px;
     padding: 0 9px;
   }
@@ -2122,6 +2129,16 @@ button:disabled {
 
 @media (max-width: 370px) {
   /* Tighten the vertical rhythm on tiny phones so bars, chart, dock, and collapsed metrics fit. */
+  .leadbar-values {
+    gap: 5px;
+    font-size: 11px;
+  }
+
+  .leadbar-caption {
+    font-size: 8px;
+    letter-spacing: 0.03em;
+  }
+
   .topbar {
     padding-top: 14px;
     padding-left: 16px;
@@ -2237,15 +2254,15 @@ button:disabled {
 }
 
 @media (max-width: 340px) {
-  /* Keep the longer gauge captions on one line beside the house/you labels. */
+  /* Keep the gauge captions and side values on one line on very narrow phones. */
   .leadbar-values {
-    gap: 5px;
-    font-size: 11px;
+    gap: 3px;
+    font-size: 10px;
   }
 
   .leadbar-caption {
-    font-size: 8px;
-    letter-spacing: 0.02em;
+    font-size: 7.5px;
+    letter-spacing: 0;
   }
 
   .standing-row {
