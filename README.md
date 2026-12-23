@@ -19,7 +19,7 @@ Any equivalent works (`python -m http.server`, `npx serve`, GitHub Pages, …). 
 
 ## How to play
 
-1. On load a **Run setup** dialog asks for **Flips** (1–1,000), **House edge** (pick a casino bet from the dropdown), and **Starting bet** (whole dollars, $1–$1,000). The defaults are 100 flips, Single-Zero Roulette (2.70%), and $10. Press **Enter sim** to close the dialog and start; **Cancel** or closing without confirming restores the last applied values.
+1. On load a **Run setup** dialog introduces the experiment and asks for **Flips** (1–1,000), **House edge** (pick a casino bet from the dropdown; the dialog notes these are real casino bet edges, though their payouts are not 1-to-1 like a coin flip), and **Starting bet** (whole dollars, $1–$1,000). The defaults are 100 flips, Single-Zero Roulette (2.70%), and $10. Press **Enter sim** to close the dialog and start; **Cancel** or closing without confirming restores the last applied values.
 2. After setup, the fields leave the page. Before the first flip, a compact preview sits in the **Right now** header (for example `100 flips · 2.70% Single-Zero · $10 bet`); it disappears once the run starts. The **gear** button in the top bar reopens the same dialog at any time — edit and **Enter sim** while ready, or use **Start over** to clear the run and unlock the fields. While a run is in progress or finished, the dialog shows the locked settings and only offers **Start over** and **Close**.
 3. Pick **Heads** or **Tails** and press **Flip**. Your pick stays selected for the next flip.
 4. Or press **Auto-flip** to open its strategy menu and pick one — auto-flipping starts right away with that strategy:

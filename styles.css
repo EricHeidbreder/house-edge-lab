@@ -140,27 +140,9 @@ button:disabled {
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 11px;
   color: var(--ink);
   text-decoration: none;
   border-radius: 10px;
-}
-
-.brand-coin {
-  width: 34px;
-  height: 34px;
-  flex-shrink: 0;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  background: radial-gradient(circle at 34% 28%, var(--gold-light), var(--gold) 68%, #b27f25);
-  color: var(--gold-ink);
-  font-family: var(--serif);
-  font-weight: 700;
-  font-size: 17px;
-  box-shadow:
-    inset 0 0 0 2px rgba(255, 255, 255, 0.35),
-    0 3px 7px -2px rgba(80, 55, 10, 0.35);
 }
 
 .brand-name {
@@ -529,6 +511,26 @@ button:disabled {
 
 .setup-dialog .form-error {
   margin-top: -4px;
+}
+
+.setup-intro {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 13px;
+  font-weight: 550;
+  line-height: 1.45;
+}
+
+.setup-edge-note {
+  margin: -4px 0 0;
+  color: var(--ink-soft);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.setup-edge-note strong {
+  color: var(--ink);
+  font-weight: 750;
 }
 
 .setup-note {
@@ -1886,12 +1888,6 @@ button:disabled {
     padding-top: 18px;
   }
 
-  .brand-coin {
-    width: 31px;
-    height: 31px;
-    font-size: 15px;
-  }
-
   .brand-name {
     font-size: 20px;
   }
@@ -2179,13 +2175,7 @@ button:disabled {
   }
 
   .brand {
-    gap: 9px;
-  }
-
-  .brand-coin {
-    width: 29px;
-    height: 29px;
-    font-size: 14px;
+    gap: 0;
   }
 
   .brand-name {

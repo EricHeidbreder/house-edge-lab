@@ -6,7 +6,7 @@
   <meta name="description" content="Flip a fair coin against a casino house edge and watch it add up. Pick a casino bet, set the flips and starting bet, and download the full run as CSV.">
   <meta name="theme-color" content="#f5f2ea">
   <title>House Edge Lab</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23d7a13b'/%3E%3Ccircle cx='32' cy='32' r='24' fill='none' stroke='%23f6d98f' stroke-width='3'/%3E%3Ctext x='32' y='43' font-family='Georgia,serif' font-size='32' font-weight='700' text-anchor='middle' fill='%234a3308'%3EH%3C/text%3E%3C/svg%3E">
+  <link rel="icon" href="data:,">
   <link rel="stylesheet" href="./styles.css">
   <script type="module" src="./src/app.js"></script>
 </head>
@@ -15,7 +15,6 @@
 
   <header class="topbar">
     <a class="brand" href="./" aria-label="House Edge Lab home">
-      <span class="brand-coin" aria-hidden="true">H</span>
       <span class="brand-name">House Edge Lab</span>
     </a>
     <div class="top-actions">
@@ -216,6 +215,8 @@
         </button>
       </div>
 
+      <p class="setup-intro" id="setupIntro">House Edge can be a hard concept to grasp, so let’s immerse ourselves in it without blowing money. We’re going to be flipping coins, and if you guess right, you win 1× your bet minus the house edge.</p>
+
       <div class="setup-fields">
         <label class="field" id="flipsField">
           <span class="field-label">Flips</span>
@@ -244,6 +245,7 @@
           </span>
         </label>
       </div>
+      <p class="setup-edge-note" id="setupEdgeNote"><strong>Choosing your edge:</strong> these are actual edges from different bets in the casino. They range from reasonably small to outrageous. Note that the payouts on these bets are likely not 1 to 1 like a coin flip, but the same concept applies.</p>
       <p class="form-error" id="setupError" role="alert"></p>
       <p class="setup-note" id="setupNote" hidden></p>
 

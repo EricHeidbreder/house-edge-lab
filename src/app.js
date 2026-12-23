@@ -73,6 +73,8 @@ const els = {
   setupDialog: $("setupDialog"),
   setupForm: $("setupForm"),
   setupTitle: $("setupTitle"),
+  setupIntro: $("setupIntro"),
+  setupEdgeNote: $("setupEdgeNote"),
   setupNote: $("setupNote"),
   setupCloseBtn: $("setupCloseBtn"),
   setupCancelBtn: $("setupCancelBtn"),
@@ -240,6 +242,8 @@ function restoreAppliedInputs() {
 function paintSetupDialog() {
   const phase = state.phase;
   const editable = phase === "ready";
+  els.setupIntro.hidden = !editable;
+  els.setupEdgeNote.hidden = !editable;
   els.setupNote.hidden = editable;
   if (!editable) {
     els.setupNote.textContent =
