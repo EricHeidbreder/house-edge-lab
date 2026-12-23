@@ -20,6 +20,19 @@ export function profitStanding(playerNetProfit) {
   return "Even";
 }
 
+/** Past-tense standing label for the run summary (value shown separately). */
+export function pastStanding(playerNetProfit, { hypothetical = false } = {}) {
+  const profit = Number.isFinite(playerNetProfit) ? playerNetProfit : 0;
+  if (profit === 0) {
+    return hypothetical
+      ? "Without a house edge, you would have broken even"
+      : "You broke even";
+  }
+  const outcome = profit > 0 ? "won" : "lost";
+  if (!hypothetical) return `You ${outcome}`;
+  return `Without a house edge, you would have ${outcome}`;
+}
+
 /** Which side of zero a profit sits on, for coloring. */
 export function profitTone(playerNetProfit) {
   const profit = Number.isFinite(playerNetProfit) ? playerNetProfit : 0;
@@ -42,11 +55,8 @@ export function summarizeEdge({ playerWins = 0, playerLosses = 0, startingBet = 
   const winReturn = money(bet * 2 * (1 - edge / 100));
   const winProfit = money(winReturn - bet);
   const winShade = money(bet - winProfit);
-  const totalStaked = money((wins + losses) * bet);
   const playerNetProfit = money(wins * winProfit - losses * bet);
   const fairNetProfit = money((wins - losses) * bet);
-  const actualLeftWith = money(totalStaked + playerNetProfit);
-  const fairLeftWith = money(totalStaked + fairNetProfit);
   const edgeCost = money(fairNetProfit - playerNetProfit);
   const expectedHouseProfit = money(((wins + losses) * bet * edge) / 100);
 
@@ -54,11 +64,8 @@ export function summarizeEdge({ playerWins = 0, playerLosses = 0, startingBet = 
     winReturn,
     winProfit,
     winShade,
-    totalStaked,
     playerNetProfit,
     fairNetProfit,
-    actualLeftWith,
-    fairLeftWith,
     edgeCost,
     expectedHouseProfit,
   };

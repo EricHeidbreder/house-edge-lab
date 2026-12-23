@@ -11,7 +11,7 @@ import {
 import { csvForRun } from "./csv.js";
 import { computeRange, fairNetProfit } from "./scale.js";
 import { signedMoney, money, wholeMoney } from "./format.js";
-import { profitStanding, profitTone, summarizeEdge } from "./summary.js";
+import { profitStanding, profitTone, pastStanding, summarizeEdge } from "./summary.js";
 import { createRng } from "./rng.js";
 import { createChart } from "./chart.js";
 import { createLeadBar, createGamesBar, createFairBar } from "./leadbar.js";
@@ -83,7 +83,9 @@ const els = {
   summaryTitle: $("summaryTitle"),
   summaryStartOverBtn: $("summaryStartOverBtn"),
   summaryCloseBtn: $("summaryCloseBtn"),
+  summaryActualLabel: $("summaryActualLabel"),
   summaryActual: $("summaryActual"),
+  summaryFairLabel: $("summaryFairLabel"),
   summaryFair: $("summaryFair"),
   summaryEdge: $("summaryEdge"),
   summaryHowText: $("summaryHowText"),
@@ -345,10 +347,12 @@ function paintSummary() {
   const math = summarizeEdge({ playerWins, playerLosses, startingBet, edgePct });
   const edgeName = edgeBet || "house edge";
 
-  els.summaryActual.textContent = money(math.actualLeftWith);
+  els.summaryActualLabel.textContent = pastStanding(math.playerNetProfit);
+  els.summaryActual.textContent = signedMoney(math.playerNetProfit);
   els.summaryActual.dataset.tone = profitTone(math.playerNetProfit);
 
-  els.summaryFair.textContent = money(math.fairLeftWith);
+  els.summaryFairLabel.textContent = pastStanding(math.fairNetProfit, { hypothetical: true });
+  els.summaryFair.textContent = signedMoney(math.fairNetProfit);
   els.summaryFair.dataset.tone = profitTone(math.fairNetProfit);
 
   els.summaryEdge.textContent = money(math.edgeCost);
